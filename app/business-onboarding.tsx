@@ -1,0 +1,763 @@
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  TextInput,
+  Alert,
+  Dimensions,
+  Platform,
+  Image,
+} from "react-native";
+import { useState, useRef } from "react";
+import { router } from "expo-router";
+import { randomUUID } from 'expo-crypto';
+import { Ionicons } from "@expo/vector-icons";
+import * as ImagePicker from 'expo-image-picker';
+import { decode } from 'base64-arraybuffer';
+import { supabase } from "../lib/supabase";
+import { storageService } from "../lib/storage";
+import TranslatedText from "../components/TranslatedText";
+import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import * as Location from 'expo-location';
+
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+
+const PAGES = [
+  {
+    title: "Basic Information",
+    subtitle: "Tell us about your business",
+    fields: ["name", "category", "businessRegistration", "taxId", "operatingLicense"],
+  },
+  {
+    title: "Location Details",
+    subtitle: "Where can customers find you?",
+    fields: ["address", "location"],
+  },
+  {
+    title: "Business Profile",
+    subtitle: "Help customers know more about you",
+    fields: ["about", "whats_include", "price_range"],
+  },
+];
+
+export default function BusinessOnboarding() {
+  const [currentPage, setCurrentPage] = useState(0);
+  const [formData, setFormData] = useState({
+    name: "",
+    category: "",
+    address: "",
+    location: "",
+    latitude: null as number | null,
+    longitude: null as number | null,
+    about: "",
+    whats_include: "",
+    price_range: "",
+    businessRegistration: null as string | null,
+    taxId: null as string | null,
+    operatingLicense: null as string | null,
+  });
+  const [loading, setLoading] = useState(false);
+  const [locationPermission, setLocationPermission] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [uploadedImageFilename, setUploadedImageFilename] = useState<string | null>(null);
+  const mapRef = useRef<MapView>(null);
+
+  const pickImage = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission needed', 'Please grant camera roll permissions to upload an image.');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [16, 9],
+      quality: 0.8,
+      base64: true,
+    });
+
+    if (!result.canceled) {
+      setSelectedImage(result.assets[0].uri);
+      // Store the base64 data for upload
+      if (result.assets[0].base64) {
+        try {
+          // Get the user ID from storage service
+          const userId = await storageService.getUserId();
+          
+          if (!userId) {
+            console.error('Authentication error: No user ID found');
+            Alert.alert('Error', 'Please make sure you are logged in.');
+            return;
+          }
+          
+          const timestamp = new Date().getTime();
+          const filename = `${timestamp}-${randomUUID()}.jpg`;
+
+          // Upload the image to root of bucket (uniform with default places)
+          const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+          if (sessionError) {
+            throw new Error('Failed to get session');
+          }
+
+          const { data, error } = await supabase.storage
+            .from('places-images')
+            .upload(filename, decode(result.assets[0].base64), {
+              contentType: 'image/jpeg',
+              upsert: false,
+              duplex: 'half'
+            });
+
+          if (error) {
+            console.error('Storage error details:', error);
+            throw error;
+          }
+
+          console.log('Upload successful. Filename:', filename);
+          setUploadedImageFilename(filename);
+          Alert.alert('Success', 'Image uploaded successfully!');
+        } catch (error) {
+          console.error('Error uploading image:', error);
+          Alert.alert(
+            'Upload Failed', 
+            'There was an error uploading your image. Please try again. If the problem persists, contact support.'
+          );
+          return;
+        }
+      }
+    }
+  };
+
+  // Initial region (Philippines)
+  const [mapRegion, setMapRegion] = useState({
+    latitude: 14.5995,
+    longitude: 120.9842,
+    latitudeDelta: 0.1,
+    longitudeDelta: 0.1,
+  });
+
+  // Request location permission and get current location
+  const requestLocationPermission = async () => {
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      setLocationPermission(status === 'granted');
+      
+      if (status === 'granted') {
+        const location = await Location.getCurrentPositionAsync({});
+        const newRegion = {
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+          latitudeDelta: 0.01,
+          longitudeDelta: 0.01,
+        };
+        setMapRegion(newRegion);
+        setFormData(prev => ({
+          ...prev,
+          latitude: location.coords.latitude,
+          longitude: location.coords.longitude,
+        }));
+        mapRef.current?.animateToRegion(newRegion);
+      }
+    } catch (error) {
+      console.error('Error getting location:', error);
+    }
+  };
+
+  // Handle map press to update marker position
+  const handleMapPress = (event: any) => {
+    const { latitude, longitude } = event.nativeEvent.coordinate;
+    setFormData(prev => ({
+      ...prev,
+      latitude,
+      longitude,
+    }));
+  };
+
+  const updateFormData = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    try {
+      const userId = await storageService.getUserId();
+      if (!userId) {
+        Alert.alert("Error", "User not found");
+        return;
+      }
+
+      // Ensure coordinates are selected
+      if (!formData.latitude || !formData.longitude) {
+        Alert.alert(
+          "Error", 
+          "Please select your business location on the map."
+        );
+        return;
+      }
+
+      // Format whats_include as comma-separated string
+      const formattedWhatsInclude = formData.whats_include
+        .split(',')
+        .map(item => item.trim())
+        .filter(Boolean)
+        .join(',');
+
+      // First update user as partner
+      const { error: userError } = await supabase
+        .from('users')
+        .update({ partner: true })
+        .eq('id', userId);
+
+      if (userError) throw userError;
+
+      // Generate a new UUID for the place
+      const placeId = randomUUID();
+
+      // Create new place entry (without image_url - we'll use places_images table)
+      const { error: placeError } = await supabase
+        .from('places')
+        .insert({ 
+          id: placeId,
+          user_id: userId, // Reference to the user
+          name: formData.name,
+          category: formData.category,
+          address: formData.address,
+          latitude: formData.latitude,
+          longitude: formData.longitude,
+          about: formData.about,
+          whats_included: formattedWhatsInclude,
+          price_range: formData.price_range,
+          location: formData.location,
+          created_at: new Date().toISOString(),
+        });
+
+      if (placeError) {
+        // Revert user partner status if place creation fails
+        await supabase
+          .from('users')
+          .update({ partner: false })
+          .eq('id', userId);
+        
+        throw placeError;
+      }
+
+      // If image was uploaded, add it to places_images table (uniform with default places)
+      if (uploadedImageFilename) {
+        const { error: imageError } = await supabase
+          .from('places_images')
+          .insert({
+            place_id: placeId,
+            path: uploadedImageFilename,
+            filename: uploadedImageFilename,
+            is_primary: true,
+            display_order: 0,
+            created_at: new Date().toISOString(),
+          });
+
+        if (imageError) {
+          console.error('Error inserting image metadata:', imageError);
+          // Don't fail the whole process if image insertion fails
+        }
+      }
+
+      // Show success page
+      setCurrentPage(3);
+    } catch (error) {
+      console.error("Error submitting business details:", error);
+      Alert.alert(
+        "Error", 
+        error instanceof Error ? error.message : "Failed to submit business details. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const validateCurrentPage = () => {
+    if (currentPage >= 3) return true;
+    
+    const page = PAGES[currentPage];
+    if (!page || !page.fields) return false;
+    
+    return page.fields.every(field => {
+      const value = formData[field as keyof typeof formData];
+      return typeof value === 'string' && value.trim().length > 0;
+    });
+  };
+
+  const handleNext = () => {
+    if (!validateCurrentPage()) {
+      Alert.alert("Error", "Please fill in all fields");
+      return;
+    }
+
+    if (currentPage === 2) {
+      handleSubmit();
+    } else {
+      setCurrentPage(prev => prev + 1);
+    }
+  };
+
+  const renderPageIndicator = () => (
+    <View style={styles.pageIndicator}>
+      {[...PAGES, { title: "Success" }].map((_, index) => (
+        <View
+          key={index}
+          style={[
+            styles.dot,
+            index === currentPage && styles.activeDot,
+            index < currentPage && styles.completedDot,
+          ]}
+        />
+      ))}
+    </View>
+  );
+
+  const renderInputField = (field: string, placeholder: string, helper?: string) => (
+    <View style={styles.inputGroup} key={field}>
+      <TranslatedText style={styles.label}>
+        {placeholder}
+      </TranslatedText>
+      {helper && (
+        <Text style={styles.helperText}>{helper}</Text>
+      )}
+      <TextInput
+        style={[
+          styles.input,
+          field === "about" && styles.textArea,
+          field === "whats_include" && styles.textArea,
+        ]}
+        value={formData[field as keyof typeof formData]?.toString()}
+        onChangeText={(value) => updateFormData(field, value)}
+        placeholder={placeholder}
+        placeholderTextColor="#94a3b8"
+        multiline={field === "about" || field === "whats_include"}
+        numberOfLines={field === "about" || field === "whats_include" ? 4 : 1}
+      />
+      {field === 'address' && formData.latitude && formData.longitude && (
+        <Text style={styles.coordsText}>
+          Coordinates: {formData.latitude}, {formData.longitude}
+        </Text>
+      )}
+    </View>
+  );
+
+  const renderImageUpload = () => (
+    <View style={styles.inputGroup}>
+      <TranslatedText style={styles.label}>
+        Business Image
+      </TranslatedText>
+      <Text style={styles.helperText}>
+        Upload a high-quality image of your business (16:9 aspect ratio recommended)
+      </Text>
+      <TouchableOpacity 
+        style={styles.imageUploadButton} 
+        onPress={pickImage}
+      >
+        {selectedImage ? (
+          <Image 
+            source={{ uri: selectedImage }} 
+            style={styles.selectedImage}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={styles.uploadPlaceholder}>
+            <Ionicons name="cloud-upload-outline" size={32} color="#94a3b8" />
+            <Text style={styles.uploadText}>Tap to upload image</Text>
+          </View>
+        )}
+      </TouchableOpacity>
+    </View>
+  );
+
+  const pickDocument = async (field: string) => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert('Permission needed', 'Please grant document access permissions to upload files.');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.All,
+      allowsEditing: false,
+      quality: 1,
+    });
+
+    if (!result.canceled) {
+      updateFormData(field, result.assets[0].uri);
+    }
+  };
+
+  const renderDocumentUpload = (field: string, label: string, helper: string) => (
+    <View style={styles.inputGroup} key={field}>
+      <TranslatedText style={styles.label}>
+        {label}
+      </TranslatedText>
+      <Text style={styles.helperText}>
+        {helper}
+      </Text>
+      <TouchableOpacity 
+        style={styles.documentUploadButton} 
+        onPress={() => pickDocument(field)}
+      >
+        <View style={styles.uploadPlaceholder}>
+          <Ionicons 
+            name={formData[field as keyof typeof formData] ? "document" : "document-outline"} 
+            size={32} 
+            color={formData[field as keyof typeof formData] ? "#51B4EB" : "#94a3b8"} 
+          />
+          <Text style={[
+            styles.uploadText,
+            formData[field as keyof typeof formData] ? styles.uploadTextSuccess : null
+          ]}>
+            {formData[field as keyof typeof formData] ? "Document uploaded" : "Tap to upload document"}
+          </Text>
+        </View>
+      </TouchableOpacity>
+    </View>
+  );
+
+  const renderSuccessPage = () => (
+    <View style={styles.successContainer}>
+      <Ionicons name="checkmark-circle" size={80} color="#51B4EB" />
+      <Text style={styles.successTitle}>Welcome to San-Ka Partners!</Text>
+      <Text style={styles.successText}>
+        You're now part of our growing community. Let's start reaching more customers together!
+      </Text>
+      <TouchableOpacity
+        style={styles.submitButton}
+        onPress={() => router.replace("/business-dashboard")}
+      >
+        <Text style={styles.submitButtonText}>Go to Business Dashboard</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
+  const renderPage = () => {
+    if (currentPage === 3) {
+      return renderSuccessPage();
+    }
+
+    const page = PAGES[currentPage];
+    return (
+      <ScrollView style={styles.content}>
+        <TranslatedText style={styles.subtitle}>
+          {page.subtitle}
+        </TranslatedText>
+
+        <View style={styles.form}>
+          {currentPage === 0 && (
+            <>
+              {renderInputField("name", "Business Name")}
+              {renderInputField("category", "Business Category")}
+              {renderDocumentUpload(
+                "businessRegistration",
+                "Business Registration Certificate",
+                "Upload a clear photo or scan of your business registration certificate"
+              )}
+              {renderDocumentUpload(
+                "taxId",
+                "Tax ID Document",
+                "Upload a clear photo or scan of your tax identification document"
+              )}
+              {renderDocumentUpload(
+                "operatingLicense",
+                "Operating License",
+                "Upload a clear photo or scan of your business operating license"
+              )}
+            </>
+          )}
+
+          {currentPage === 1 && (
+            <>
+              {renderInputField("address", "Street Address")}
+              {renderInputField("location", "Location/Area")}
+              
+              <View style={styles.mapContainer}>
+                <TranslatedText style={styles.label}>
+                  Select Location on Map
+                </TranslatedText>
+                <TouchableOpacity
+                  style={styles.getCurrentLocation}
+                  onPress={requestLocationPermission}
+                >
+                  <Ionicons name="locate" size={20} color="white" />
+                  <Text style={styles.getCurrentLocationText}>Use Current Location</Text>
+                </TouchableOpacity>
+                <MapView
+                  ref={mapRef}
+                  style={styles.map}
+                  provider={PROVIDER_GOOGLE}
+                  initialRegion={mapRegion}
+                  onPress={handleMapPress}
+                >
+                  {formData.latitude && formData.longitude && (
+                    <Marker
+                      coordinate={{
+                        latitude: formData.latitude,
+                        longitude: formData.longitude,
+                      }}
+                    />
+                  )}
+                </MapView>
+                {formData.latitude && formData.longitude && (
+                  <Text style={styles.coordsText}>
+                    Selected coordinates: {formData.latitude.toFixed(6)}, {formData.longitude.toFixed(6)}
+                  </Text>
+                )}
+              </View>
+            </>
+          )}
+
+          {currentPage === 2 && (
+            <>
+              {renderImageUpload()}
+              {renderInputField("about", "About Your Business")}
+              {renderInputField("whats_include", "What's Included", "List items separated by commas (e.g., WiFi, Parking, Breakfast)")}
+              {renderInputField("price_range", "Price Range", "e.g., ₱1,000 - ₱2,000")}
+            </>
+          )}
+        </View>
+      </ScrollView>
+    );
+  };
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        {currentPage < 3 && (
+          <TouchableOpacity 
+            onPress={() => currentPage > 0 ? setCurrentPage(prev => prev - 1) : router.back()} 
+            style={styles.backButton}
+          >
+            <Ionicons name="arrow-back" size={24} color="#2c3e50" />
+          </TouchableOpacity>
+        )}
+        <TranslatedText style={styles.title}>
+          {currentPage === 3 ? "Success" : PAGES[currentPage].title}
+        </TranslatedText>
+      </View>
+
+      {renderPageIndicator()}
+      {renderPage()}
+
+      {currentPage < 3 && (
+        <View style={styles.footer}>
+          <TouchableOpacity
+            style={[styles.submitButton, loading && styles.submitButtonDisabled]}
+            onPress={handleNext}
+            disabled={loading || !validateCurrentPage()}
+          >
+            <TranslatedText style={styles.submitButtonText}>
+              {loading ? "Submitting..." : currentPage === 2 ? "Submit Application" : "Continue"}
+            </TranslatedText>
+          </TouchableOpacity>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  imageUploadButton: {
+    width: '100%',
+    height: 200,
+    backgroundColor: 'white',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    overflow: 'hidden',
+  },
+  documentUploadButton: {
+    width: '100%',
+    height: 100,
+    backgroundColor: 'white',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    overflow: 'hidden',
+  },
+  uploadTextSuccess: {
+    color: '#51B4EB',
+  },
+  selectedImage: {
+    width: '100%',
+    height: '100%',
+  },
+  uploadPlaceholder: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 8,
+  },
+  uploadText: {
+    fontSize: 14,
+    color: '#94a3b8',
+    fontFamily: 'Poppins',
+  },
+  mapContainer: {
+    marginTop: 16,
+    gap: 8,
+  },
+  map: {
+    width: '100%',
+    height: 300,
+    borderRadius: 12,
+  },
+  getCurrentLocation: {
+    position: 'absolute',
+    top: 40,
+    right: 10,
+    backgroundColor: '#51B4EB',
+    padding: 8,
+    borderRadius: 8,
+    zIndex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  getCurrentLocationText: {
+    color: 'white',
+    fontSize: 12,
+    fontFamily: 'Poppins',
+  },
+  container: {
+    flex: 1,
+    backgroundColor: "#f8f9fa",
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingTop: 60,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
+    backgroundColor: "white",
+    borderBottomWidth: 1,
+    borderBottomColor: "#e2e8f0",
+  },
+  backButton: {
+    padding: 8,
+    marginRight: 12,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: "600",
+    color: "#2c3e50",
+    fontFamily: "Poppins-SemiBold",
+  },
+  pageIndicator: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    paddingVertical: 20,
+    backgroundColor: "white",
+    gap: 8,
+  },
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: "#e2e8f0",
+  },
+  activeDot: {
+    width: 24,
+    backgroundColor: "#51B4EB",
+  },
+  completedDot: {
+    backgroundColor: "#51B4EB",
+  },
+  content: {
+    flex: 1,
+    padding: 20,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: "#64748b",
+    marginBottom: 24,
+    fontFamily: "Poppins",
+    textAlign: "center",
+  },
+  form: {
+    gap: 20,
+  },
+  inputGroup: {
+    gap: 8,
+  },
+  label: {
+    fontSize: 14,
+    color: "#475569",
+    fontFamily: "Poppins-SemiBold",
+  },
+  helperText: {
+    fontSize: 12,
+    color: "#64748b",
+    fontFamily: "Poppins",
+    fontStyle: "italic",
+  },
+  input: {
+    backgroundColor: "white",
+    borderRadius: 12,
+    padding: 16,
+    fontSize: 16,
+    color: "#1e293b",
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    fontFamily: "Poppins",
+  },
+  textArea: {
+    minHeight: 120,
+    textAlignVertical: "top",
+  },
+  coordsText: {
+    fontSize: 12,
+    color: "#64748b",
+    fontFamily: "Poppins",
+    marginTop: 4,
+  },
+  footer: {
+    padding: 20,
+    backgroundColor: "white",
+    borderTopWidth: 1,
+    borderTopColor: "#e2e8f0",
+  },
+  submitButton: {
+    backgroundColor: "#51B4EB",
+    borderRadius: 12,
+    padding: 16,
+    alignItems: "center",
+  },
+  submitButtonDisabled: {
+    opacity: 0.5,
+  },
+  submitButtonText: {
+    color: "white",
+    fontSize: 16,
+    fontWeight: "600",
+    fontFamily: "Poppins-SemiBold",
+  },
+  successContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 20,
+  },
+  successTitle: {
+    fontSize: 24,
+    fontWeight: "600",
+    color: "#2c3e50",
+    fontFamily: "Poppins-SemiBold",
+    marginTop: 20,
+    marginBottom: 12,
+    textAlign: "center",
+  },
+  successText: {
+    fontSize: 16,
+    color: "#64748b",
+    fontFamily: "Poppins",
+    textAlign: "center",
+    marginBottom: 32,
+  },
+});
