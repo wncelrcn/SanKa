@@ -12,15 +12,15 @@ import {
 } from "react-native";
 import { useState, useRef } from "react";
 import { router } from "expo-router";
-import { randomUUID } from 'expo-crypto';
+import { randomUUID } from "expo-crypto";
 import { Ionicons } from "@expo/vector-icons";
-import * as ImagePicker from 'expo-image-picker';
-import { decode } from 'base64-arraybuffer';
+import * as ImagePicker from "expo-image-picker";
+import { decode } from "base64-arraybuffer";
 import { supabase } from "../lib/supabase";
 import { storageService } from "../lib/storage";
 import TranslatedText from "../components/TranslatedText";
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
-import * as Location from 'expo-location';
+import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import * as Location from "expo-location";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -28,7 +28,13 @@ const PAGES = [
   {
     title: "Basic Information",
     subtitle: "Tell us about your business",
-    fields: ["name", "category", "businessRegistration", "taxId", "operatingLicense"],
+    fields: [
+      "name",
+      "category",
+      "businessRegistration",
+      "taxId",
+      "operatingLicense",
+    ],
   },
   {
     title: "Location Details",
@@ -61,13 +67,18 @@ export default function BusinessOnboarding() {
   const [loading, setLoading] = useState(false);
   const [locationPermission, setLocationPermission] = useState(false);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [uploadedImageFilename, setUploadedImageFilename] = useState<string | null>(null);
+  const [uploadedImageFilename, setUploadedImageFilename] = useState<
+    string | null
+  >(null);
   const mapRef = useRef<MapView>(null);
 
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Please grant camera roll permissions to upload an image.');
+    if (status !== "granted") {
+      Alert.alert(
+        "Permission needed",
+        "Please grant camera roll permissions to upload an image."
+      );
       return;
     }
 
@@ -86,43 +97,46 @@ export default function BusinessOnboarding() {
         try {
           // Get the user ID from storage service
           const userId = await storageService.getUserId();
-          
+
           if (!userId) {
-            console.error('Authentication error: No user ID found');
-            Alert.alert('Error', 'Please make sure you are logged in.');
+            console.error("Authentication error: No user ID found");
+            Alert.alert("Error", "Please make sure you are logged in.");
             return;
           }
-          
+
           const timestamp = new Date().getTime();
           const filename = `${timestamp}-${randomUUID()}.jpg`;
 
           // Upload the image to root of bucket (uniform with default places)
-          const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+          const {
+            data: { session },
+            error: sessionError,
+          } = await supabase.auth.getSession();
           if (sessionError) {
-            throw new Error('Failed to get session');
+            throw new Error("Failed to get session");
           }
 
           const { data, error } = await supabase.storage
-            .from('places-images')
+            .from("places-images")
             .upload(filename, decode(result.assets[0].base64), {
-              contentType: 'image/jpeg',
+              contentType: "image/jpeg",
               upsert: false,
-              duplex: 'half'
+              duplex: "half",
             });
 
           if (error) {
-            console.error('Storage error details:', error);
+            console.error("Storage error details:", error);
             throw error;
           }
 
-          console.log('Upload successful. Filename:', filename);
+          console.log("Upload successful. Filename:", filename);
           setUploadedImageFilename(filename);
-          Alert.alert('Success', 'Image uploaded successfully!');
+          Alert.alert("Success", "Image uploaded successfully!");
         } catch (error) {
-          console.error('Error uploading image:', error);
+          console.error("Error uploading image:", error);
           Alert.alert(
-            'Upload Failed', 
-            'There was an error uploading your image. Please try again. If the problem persists, contact support.'
+            "Upload Failed",
+            "There was an error uploading your image. Please try again. If the problem persists, contact support."
           );
           return;
         }
@@ -142,9 +156,9 @@ export default function BusinessOnboarding() {
   const requestLocationPermission = async () => {
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
-      setLocationPermission(status === 'granted');
-      
-      if (status === 'granted') {
+      setLocationPermission(status === "granted");
+
+      if (status === "granted") {
         const location = await Location.getCurrentPositionAsync({});
         const newRegion = {
           latitude: location.coords.latitude,
@@ -153,7 +167,7 @@ export default function BusinessOnboarding() {
           longitudeDelta: 0.01,
         };
         setMapRegion(newRegion);
-        setFormData(prev => ({
+        setFormData((prev) => ({
           ...prev,
           latitude: location.coords.latitude,
           longitude: location.coords.longitude,
@@ -161,14 +175,14 @@ export default function BusinessOnboarding() {
         mapRef.current?.animateToRegion(newRegion);
       }
     } catch (error) {
-      console.error('Error getting location:', error);
+      console.error("Error getting location:", error);
     }
   };
 
   // Handle map press to update marker position
   const handleMapPress = (event: any) => {
     const { latitude, longitude } = event.nativeEvent.coordinate;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       latitude,
       longitude,
@@ -176,9 +190,8 @@ export default function BusinessOnboarding() {
   };
 
   const updateFormData = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
-
 
   const handleSubmit = async () => {
     setLoading(true);
@@ -192,7 +205,7 @@ export default function BusinessOnboarding() {
       // Ensure coordinates are selected
       if (!formData.latitude || !formData.longitude) {
         Alert.alert(
-          "Error", 
+          "Error",
           "Please select your business location on the map."
         );
         return;
@@ -200,16 +213,16 @@ export default function BusinessOnboarding() {
 
       // Format whats_include as comma-separated string
       const formattedWhatsInclude = formData.whats_include
-        .split(',')
-        .map(item => item.trim())
+        .split(",")
+        .map((item) => item.trim())
         .filter(Boolean)
-        .join(',');
+        .join(",");
 
       // First update user as partner
       const { error: userError } = await supabase
-        .from('users')
+        .from("users")
         .update({ partner: true })
-        .eq('id', userId);
+        .eq("id", userId);
 
       if (userError) throw userError;
 
@@ -217,37 +230,35 @@ export default function BusinessOnboarding() {
       const placeId = randomUUID();
 
       // Create new place entry (without image_url - we'll use places_images table)
-      const { error: placeError } = await supabase
-        .from('places')
-        .insert({ 
-          id: placeId,
-          user_id: userId, // Reference to the user
-          name: formData.name,
-          category: formData.category,
-          address: formData.address,
-          latitude: formData.latitude,
-          longitude: formData.longitude,
-          about: formData.about,
-          whats_included: formattedWhatsInclude,
-          price_range: formData.price_range,
-          location: formData.location,
-          created_at: new Date().toISOString(),
-        });
+      const { error: placeError } = await supabase.from("places").insert({
+        id: placeId,
+        user_id: userId, // Reference to the user
+        name: formData.name,
+        category: formData.category,
+        address: formData.address,
+        latitude: formData.latitude,
+        longitude: formData.longitude,
+        about: formData.about,
+        whats_included: formattedWhatsInclude,
+        price_range: formData.price_range,
+        location: formData.location,
+        created_at: new Date().toISOString(),
+      });
 
       if (placeError) {
         // Revert user partner status if place creation fails
         await supabase
-          .from('users')
+          .from("users")
           .update({ partner: false })
-          .eq('id', userId);
-        
+          .eq("id", userId);
+
         throw placeError;
       }
 
       // If image was uploaded, add it to places_images table (uniform with default places)
       if (uploadedImageFilename) {
         const { error: imageError } = await supabase
-          .from('places_images')
+          .from("places_images")
           .insert({
             place_id: placeId,
             path: uploadedImageFilename,
@@ -258,7 +269,7 @@ export default function BusinessOnboarding() {
           });
 
         if (imageError) {
-          console.error('Error inserting image metadata:', imageError);
+          console.error("Error inserting image metadata:", imageError);
           // Don't fail the whole process if image insertion fails
         }
       }
@@ -268,8 +279,10 @@ export default function BusinessOnboarding() {
     } catch (error) {
       console.error("Error submitting business details:", error);
       Alert.alert(
-        "Error", 
-        error instanceof Error ? error.message : "Failed to submit business details. Please try again."
+        "Error",
+        error instanceof Error
+          ? error.message
+          : "Failed to submit business details. Please try again."
       );
     } finally {
       setLoading(false);
@@ -278,13 +291,13 @@ export default function BusinessOnboarding() {
 
   const validateCurrentPage = () => {
     if (currentPage >= 3) return true;
-    
+
     const page = PAGES[currentPage];
     if (!page || !page.fields) return false;
-    
-    return page.fields.every(field => {
+
+    return page.fields.every((field) => {
       const value = formData[field as keyof typeof formData];
-      return typeof value === 'string' && value.trim().length > 0;
+      return typeof value === "string" && value.trim().length > 0;
     });
   };
 
@@ -297,7 +310,7 @@ export default function BusinessOnboarding() {
     if (currentPage === 2) {
       handleSubmit();
     } else {
-      setCurrentPage(prev => prev + 1);
+      setCurrentPage((prev) => prev + 1);
     }
   };
 
@@ -316,14 +329,14 @@ export default function BusinessOnboarding() {
     </View>
   );
 
-  const renderInputField = (field: string, placeholder: string, helper?: string) => (
+  const renderInputField = (
+    field: string,
+    placeholder: string,
+    helper?: string
+  ) => (
     <View style={styles.inputGroup} key={field}>
-      <TranslatedText style={styles.label}>
-        {placeholder}
-      </TranslatedText>
-      {helper && (
-        <Text style={styles.helperText}>{helper}</Text>
-      )}
+      <TranslatedText style={styles.label}>{placeholder}</TranslatedText>
+      {helper && <Text style={styles.helperText}>{helper}</Text>}
       <TextInput
         style={[
           styles.input,
@@ -337,7 +350,7 @@ export default function BusinessOnboarding() {
         multiline={field === "about" || field === "whats_include"}
         numberOfLines={field === "about" || field === "whats_include" ? 4 : 1}
       />
-      {field === 'address' && formData.latitude && formData.longitude && (
+      {field === "address" && formData.latitude && formData.longitude && (
         <Text style={styles.coordsText}>
           Coordinates: {formData.latitude}, {formData.longitude}
         </Text>
@@ -347,26 +360,24 @@ export default function BusinessOnboarding() {
 
   const renderImageUpload = () => (
     <View style={styles.inputGroup}>
-      <TranslatedText style={styles.label}>
-        Business Image
+      <TranslatedText style={styles.label}>Business Image</TranslatedText>
+      <TranslatedText style={styles.helperText}>
+        Upload a high-quality image of your business (16:9 aspect ratio
+        recommended)
       </TranslatedText>
-      <Text style={styles.helperText}>
-        Upload a high-quality image of your business (16:9 aspect ratio recommended)
-      </Text>
-      <TouchableOpacity 
-        style={styles.imageUploadButton} 
-        onPress={pickImage}
-      >
+      <TouchableOpacity style={styles.imageUploadButton} onPress={pickImage}>
         {selectedImage ? (
-          <Image 
-            source={{ uri: selectedImage }} 
+          <Image
+            source={{ uri: selectedImage }}
             style={styles.selectedImage}
             resizeMode="cover"
           />
         ) : (
           <View style={styles.uploadPlaceholder}>
             <Ionicons name="cloud-upload-outline" size={32} color="#94a3b8" />
-            <Text style={styles.uploadText}>Tap to upload image</Text>
+            <TranslatedText style={styles.uploadText}>
+              Tap to upload image
+            </TranslatedText>
           </View>
         )}
       </TouchableOpacity>
@@ -375,8 +386,11 @@ export default function BusinessOnboarding() {
 
   const pickDocument = async (field: string) => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') {
-      Alert.alert('Permission needed', 'Please grant document access permissions to upload files.');
+    if (status !== "granted") {
+      Alert.alert(
+        "Permission needed",
+        "Please grant document access permissions to upload files."
+      );
       return;
     }
 
@@ -391,30 +405,42 @@ export default function BusinessOnboarding() {
     }
   };
 
-  const renderDocumentUpload = (field: string, label: string, helper: string) => (
+  const renderDocumentUpload = (
+    field: string,
+    label: string,
+    helper: string
+  ) => (
     <View style={styles.inputGroup} key={field}>
-      <TranslatedText style={styles.label}>
-        {label}
-      </TranslatedText>
-      <Text style={styles.helperText}>
-        {helper}
-      </Text>
-      <TouchableOpacity 
-        style={styles.documentUploadButton} 
+      <TranslatedText style={styles.label}>{label}</TranslatedText>
+      <TranslatedText style={styles.helperText}>{helper}</TranslatedText>
+      <TouchableOpacity
+        style={styles.documentUploadButton}
         onPress={() => pickDocument(field)}
       >
         <View style={styles.uploadPlaceholder}>
-          <Ionicons 
-            name={formData[field as keyof typeof formData] ? "document" : "document-outline"} 
-            size={32} 
-            color={formData[field as keyof typeof formData] ? "#51B4EB" : "#94a3b8"} 
+          <Ionicons
+            name={
+              formData[field as keyof typeof formData]
+                ? "document"
+                : "document-outline"
+            }
+            size={32}
+            color={
+              formData[field as keyof typeof formData] ? "#51B4EB" : "#94a3b8"
+            }
           />
-          <Text style={[
-            styles.uploadText,
-            formData[field as keyof typeof formData] ? styles.uploadTextSuccess : null
-          ]}>
-            {formData[field as keyof typeof formData] ? "Document uploaded" : "Tap to upload document"}
-          </Text>
+          <TranslatedText
+            style={[
+              styles.uploadText,
+              formData[field as keyof typeof formData]
+                ? styles.uploadTextSuccess
+                : null,
+            ]}
+          >
+            {formData[field as keyof typeof formData]
+              ? "Document uploaded"
+              : "Tap to upload document"}
+          </TranslatedText>
         </View>
       </TouchableOpacity>
     </View>
@@ -423,15 +449,20 @@ export default function BusinessOnboarding() {
   const renderSuccessPage = () => (
     <View style={styles.successContainer}>
       <Ionicons name="checkmark-circle" size={80} color="#51B4EB" />
-      <Text style={styles.successTitle}>Welcome to San-Ka Partners!</Text>
-      <Text style={styles.successText}>
-        You're now part of our growing community. Let's start reaching more customers together!
-      </Text>
+      <TranslatedText style={styles.successTitle}>
+        Welcome to San-Ka Partners!
+      </TranslatedText>
+      <TranslatedText style={styles.successText}>
+        You're now part of our growing community. Let's start reaching more
+        customers together!
+      </TranslatedText>
       <TouchableOpacity
         style={styles.submitButton}
         onPress={() => router.replace("/business-dashboard")}
       >
-        <Text style={styles.submitButtonText}>Go to Business Dashboard</Text>
+        <TranslatedText style={styles.submitButtonText}>
+          Go to Business Dashboard
+        </TranslatedText>
       </TouchableOpacity>
     </View>
   );
@@ -444,9 +475,7 @@ export default function BusinessOnboarding() {
     const page = PAGES[currentPage];
     return (
       <ScrollView style={styles.content}>
-        <TranslatedText style={styles.subtitle}>
-          {page.subtitle}
-        </TranslatedText>
+        <TranslatedText style={styles.subtitle}>{page.subtitle}</TranslatedText>
 
         <View style={styles.form}>
           {currentPage === 0 && (
@@ -475,7 +504,7 @@ export default function BusinessOnboarding() {
             <>
               {renderInputField("address", "Street Address")}
               {renderInputField("location", "Location/Area")}
-              
+
               <View style={styles.mapContainer}>
                 <TranslatedText style={styles.label}>
                   Select Location on Map
@@ -485,7 +514,9 @@ export default function BusinessOnboarding() {
                   onPress={requestLocationPermission}
                 >
                   <Ionicons name="locate" size={20} color="white" />
-                  <Text style={styles.getCurrentLocationText}>Use Current Location</Text>
+                  <TranslatedText style={styles.getCurrentLocationText}>
+                    Use Current Location
+                  </TranslatedText>
                 </TouchableOpacity>
                 <MapView
                   ref={mapRef}
@@ -505,7 +536,8 @@ export default function BusinessOnboarding() {
                 </MapView>
                 {formData.latitude && formData.longitude && (
                   <Text style={styles.coordsText}>
-                    Selected coordinates: {formData.latitude.toFixed(6)}, {formData.longitude.toFixed(6)}
+                    Selected coordinates: {formData.latitude.toFixed(6)},{" "}
+                    {formData.longitude.toFixed(6)}
                   </Text>
                 )}
               </View>
@@ -516,8 +548,16 @@ export default function BusinessOnboarding() {
             <>
               {renderImageUpload()}
               {renderInputField("about", "About Your Business")}
-              {renderInputField("whats_include", "What's Included", "List items separated by commas (e.g., WiFi, Parking, Breakfast)")}
-              {renderInputField("price_range", "Price Range", "e.g., ₱1,000 - ₱2,000")}
+              {renderInputField(
+                "whats_include",
+                "What's Included",
+                "List items separated by commas (e.g., WiFi, Parking, Breakfast)"
+              )}
+              {renderInputField(
+                "price_range",
+                "Price Range",
+                "e.g., ₱1,000 - ₱2,000"
+              )}
             </>
           )}
         </View>
@@ -529,8 +569,12 @@ export default function BusinessOnboarding() {
     <View style={styles.container}>
       <View style={styles.header}>
         {currentPage < 3 && (
-          <TouchableOpacity 
-            onPress={() => currentPage > 0 ? setCurrentPage(prev => prev - 1) : router.back()} 
+          <TouchableOpacity
+            onPress={() =>
+              currentPage > 0
+                ? setCurrentPage((prev) => prev - 1)
+                : router.back()
+            }
             style={styles.backButton}
           >
             <Ionicons name="arrow-back" size={24} color="#2c3e50" />
@@ -547,12 +591,19 @@ export default function BusinessOnboarding() {
       {currentPage < 3 && (
         <View style={styles.footer}>
           <TouchableOpacity
-            style={[styles.submitButton, loading && styles.submitButtonDisabled]}
+            style={[
+              styles.submitButton,
+              loading && styles.submitButtonDisabled,
+            ]}
             onPress={handleNext}
             disabled={loading || !validateCurrentPage()}
           >
             <TranslatedText style={styles.submitButtonText}>
-              {loading ? "Submitting..." : currentPage === 2 ? "Submit Application" : "Continue"}
+              {loading
+                ? "Submitting..."
+                : currentPage === 2
+                ? "Submit Application"
+                : "Continue"}
             </TranslatedText>
           </TouchableOpacity>
         </View>
@@ -563,66 +614,66 @@ export default function BusinessOnboarding() {
 
 const styles = StyleSheet.create({
   imageUploadButton: {
-    width: '100%',
+    width: "100%",
     height: 200,
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    overflow: 'hidden',
+    borderColor: "#e2e8f0",
+    overflow: "hidden",
   },
   documentUploadButton: {
-    width: '100%',
+    width: "100%",
     height: 100,
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
-    overflow: 'hidden',
+    borderColor: "#e2e8f0",
+    overflow: "hidden",
   },
   uploadTextSuccess: {
-    color: '#51B4EB',
+    color: "#51B4EB",
   },
   selectedImage: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
   },
   uploadPlaceholder: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     gap: 8,
   },
   uploadText: {
     fontSize: 14,
-    color: '#94a3b8',
-    fontFamily: 'Poppins',
+    color: "#94a3b8",
+    fontFamily: "Poppins",
   },
   mapContainer: {
     marginTop: 16,
     gap: 8,
   },
   map: {
-    width: '100%',
+    width: "100%",
     height: 300,
     borderRadius: 12,
   },
   getCurrentLocation: {
-    position: 'absolute',
+    position: "absolute",
     top: 40,
     right: 10,
-    backgroundColor: '#51B4EB',
+    backgroundColor: "#51B4EB",
     padding: 8,
     borderRadius: 8,
     zIndex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
   },
   getCurrentLocationText: {
-    color: 'white',
+    color: "white",
     fontSize: 12,
-    fontFamily: 'Poppins',
+    fontFamily: "Poppins",
   },
   container: {
     flex: 1,

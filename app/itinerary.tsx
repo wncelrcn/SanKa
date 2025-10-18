@@ -113,19 +113,19 @@ export default function Itinerary() {
 
   // Separate useEffect to calculate total price after tripInfo and selectedItems are set
   useEffect(() => {
-    console.log('🔄 Price calculation useEffect triggered');
-    console.log('   - params.totalPrice:', params.totalPrice);
-    console.log('   - selectedItems.length:', selectedItems.length);
-    console.log('   - tripInfo:', tripInfo);
-    
+    console.log("🔄 Price calculation useEffect triggered");
+    console.log("   - params.totalPrice:", params.totalPrice);
+    console.log("   - selectedItems.length:", selectedItems.length);
+    console.log("   - tripInfo:", tripInfo);
+
     if (params.totalPrice) {
       // If totalPrice is explicitly provided, use it
-      console.log('✅ Using provided totalPrice:', params.totalPrice);
+      console.log("✅ Using provided totalPrice:", params.totalPrice);
       return;
     }
 
     if (selectedItems.length === 0) {
-      console.log('⚠️ No selected items, skipping calculation');
+      console.log("⚠️ No selected items, skipping calculation");
       return;
     }
 
@@ -144,9 +144,7 @@ export default function Itinerary() {
 
       if (priceMatches) {
         const minPrice = parseInt(priceMatches[1]);
-        const maxPrice = priceMatches[2]
-          ? parseInt(priceMatches[2])
-          : minPrice;
+        const maxPrice = priceMatches[2] ? parseInt(priceMatches[2]) : minPrice;
         const averagePrice = (minPrice + maxPrice) / 2;
         console.log(`   💵 ${item.place.Name}: ₱${averagePrice}`);
         return sum + averagePrice;
@@ -154,59 +152,72 @@ export default function Itinerary() {
 
       return sum;
     }, 0);
-    
+
     console.log(`📊 Per-day total: ₱${perDayTotal}`);
-    
+
     // Calculate number of days from tripInfo
     let numberOfDays = 1;
-    console.log('🗓️ Checking dates:', {
+    console.log("🗓️ Checking dates:", {
       hasStartDate: !!tripInfo.startDate,
       hasEndDate: !!tripInfo.endDate,
       startDate: tripInfo.startDate,
-      endDate: tripInfo.endDate
+      endDate: tripInfo.endDate,
     });
-    
+
     if (tripInfo.startDate && tripInfo.endDate) {
       try {
         const parseDate = (dateStr: string) => {
-          console.log('   Parsing date:', dateStr);
+          console.log("   Parsing date:", dateStr);
           let date = new Date(dateStr);
           if (isNaN(date.getTime())) {
-            console.log('   Invalid ISO date, trying MM/DD/YYYY parsing');
-            const parts = dateStr.split('/');
+            console.log("   Invalid ISO date, trying MM/DD/YYYY parsing");
+            const parts = dateStr.split("/");
             if (parts.length === 3) {
-              date = new Date(parseInt(parts[2]), parseInt(parts[0]) - 1, parseInt(parts[1]));
-              console.log('   Parsed as:', date.toDateString());
+              date = new Date(
+                parseInt(parts[2]),
+                parseInt(parts[0]) - 1,
+                parseInt(parts[1])
+              );
+              console.log("   Parsed as:", date.toDateString());
             }
           } else {
-            console.log('   Parsed as ISO:', date.toDateString());
+            console.log("   Parsed as ISO:", date.toDateString());
           }
           return date;
         };
-        
+
         const start = parseDate(tripInfo.startDate);
         const end = parseDate(tripInfo.endDate);
-        
-        console.log('   Start valid?', !isNaN(start.getTime()));
-        console.log('   End valid?', !isNaN(end.getTime()));
-        
+
+        console.log("   Start valid?", !isNaN(start.getTime()));
+        console.log("   End valid?", !isNaN(end.getTime()));
+
         if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
           const diffTime = Math.abs(end.getTime() - start.getTime());
           const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
           numberOfDays = diffDays > 0 ? diffDays : 1;
-          console.log('📅 Finalize Trip - Number of days:', numberOfDays, 'Start:', tripInfo.startDate, 'End:', tripInfo.endDate);
+          console.log(
+            "📅 Finalize Trip - Number of days:",
+            numberOfDays,
+            "Start:",
+            tripInfo.startDate,
+            "End:",
+            tripInfo.endDate
+          );
         } else {
-          console.warn('⚠️ Invalid dates after parsing');
+          console.warn("⚠️ Invalid dates after parsing");
         }
       } catch (e) {
-        console.error('❌ Error calculating days:', e);
+        console.error("❌ Error calculating days:", e);
       }
     } else {
-      console.warn('⚠️ Missing startDate or endDate in tripInfo');
+      console.warn("⚠️ Missing startDate or endDate in tripInfo");
     }
-    
+
     const calculatedTotal = perDayTotal * numberOfDays;
-    console.log(`💰 Finalize Trip - Total Price: ₱${perDayTotal}/day × ${numberOfDays} days = ₱${calculatedTotal}`);
+    console.log(
+      `💰 Finalize Trip - Total Price: ₱${perDayTotal}/day × ${numberOfDays} days = ₱${calculatedTotal}`
+    );
     setTotalPrice(calculatedTotal);
   }, [selectedItems, tripInfo, params.totalPrice]);
 
@@ -626,18 +637,23 @@ export default function Itinerary() {
             <TranslatedText style={styles.totalText}>Total:</TranslatedText>
             {(() => {
               // Calculate per-day cost and number of days for breakdown display
-              const perDayTotal = selectedItems.reduce((sum: number, item: any) => {
-                const priceString = item.place.Details?.Price || "";
-                if (!priceString || /free/i.test(priceString)) return sum;
-                const cleanPrice = priceString.replace(/,/g, "");
-                const priceMatches = cleanPrice.match(/₱(\d+)(?:–₱(\d+))?/);
-                if (priceMatches) {
-                  const minPrice = parseInt(priceMatches[1]);
-                  const maxPrice = priceMatches[2] ? parseInt(priceMatches[2]) : minPrice;
-                  return sum + (minPrice + maxPrice) / 2;
-                }
-                return sum;
-              }, 0);
+              const perDayTotal = selectedItems.reduce(
+                (sum: number, item: any) => {
+                  const priceString = item.place.Details?.Price || "";
+                  if (!priceString || /free/i.test(priceString)) return sum;
+                  const cleanPrice = priceString.replace(/,/g, "");
+                  const priceMatches = cleanPrice.match(/₱(\d+)(?:–₱(\d+))?/);
+                  if (priceMatches) {
+                    const minPrice = parseInt(priceMatches[1]);
+                    const maxPrice = priceMatches[2]
+                      ? parseInt(priceMatches[2])
+                      : minPrice;
+                    return sum + (minPrice + maxPrice) / 2;
+                  }
+                  return sum;
+                },
+                0
+              );
 
               let numberOfDays = 1;
               if (tripInfo.startDate && tripInfo.endDate) {
@@ -645,9 +661,13 @@ export default function Itinerary() {
                   const parseDate = (dateStr: string) => {
                     let date = new Date(dateStr);
                     if (isNaN(date.getTime())) {
-                      const parts = dateStr.split('/');
+                      const parts = dateStr.split("/");
                       if (parts.length === 3) {
-                        date = new Date(parseInt(parts[2]), parseInt(parts[0]) - 1, parseInt(parts[1]));
+                        date = new Date(
+                          parseInt(parts[2]),
+                          parseInt(parts[0]) - 1,
+                          parseInt(parts[1])
+                        );
                       }
                     }
                     return date;
@@ -656,7 +676,8 @@ export default function Itinerary() {
                   const end = parseDate(tripInfo.endDate);
                   if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
                     const diffTime = Math.abs(end.getTime() - start.getTime());
-                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                    const diffDays =
+                      Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
                     numberOfDays = diffDays > 0 ? diffDays : 1;
                   }
                 } catch (e) {
@@ -667,26 +688,29 @@ export default function Itinerary() {
               if (numberOfDays > 1 && perDayTotal > 0) {
                 return (
                   <Text style={styles.totalBreakdown}>
-                    ₱{Math.round(perDayTotal).toLocaleString()}/day × {numberOfDays} {numberOfDays === 1 ? 'day' : 'days'}
+                    ₱{Math.round(perDayTotal).toLocaleString()}/day ×{" "}
+                    {numberOfDays} {numberOfDays === 1 ? "day" : "days"}
                   </Text>
                 );
               }
               return null;
             })()}
           </View>
-          <View style={{ alignItems: 'flex-end' }}>
-            <Text style={styles.totalPrice}>₱ {totalPrice.toLocaleString()}</Text>
-            <TouchableOpacity 
+          <View style={{ alignItems: "flex-end" }}>
+            <Text style={styles.totalPrice}>
+              ₱ {totalPrice.toLocaleString()}
+            </Text>
+            <TouchableOpacity
               onPress={() => setShowPriceBreakdown(!showPriceBreakdown)}
               style={styles.breakdownToggle}
             >
               <Text style={styles.breakdownToggleText}>
-                {showPriceBreakdown ? 'Hide' : 'Show'} breakdown
+                {showPriceBreakdown ? "Hide" : "Show"} breakdown
               </Text>
-              <Ionicons 
-                name={showPriceBreakdown ? "chevron-up" : "chevron-down"} 
-                size={16} 
-                color="#51B4EB" 
+              <Ionicons
+                name={showPriceBreakdown ? "chevron-up" : "chevron-down"}
+                size={16}
+                color="#51B4EB"
               />
             </TouchableOpacity>
           </View>
@@ -701,7 +725,7 @@ export default function Itinerary() {
                 Price Breakdown
               </TranslatedText>
             </View>
-            
+
             {selectedItems.map((item: any, index: number) => {
               const priceString = item.place.Details?.Price || "";
               let displayPrice = "Free";
@@ -712,9 +736,11 @@ export default function Itinerary() {
                 const priceMatches = cleanPrice.match(/₱(\d+)(?:–₱(\d+))?/);
                 if (priceMatches) {
                   const minPrice = parseInt(priceMatches[1]);
-                  const maxPrice = priceMatches[2] ? parseInt(priceMatches[2]) : minPrice;
+                  const maxPrice = priceMatches[2]
+                    ? parseInt(priceMatches[2])
+                    : minPrice;
                   numericPrice = (minPrice + maxPrice) / 2;
-                  
+
                   if (priceMatches[2]) {
                     displayPrice = `₱${minPrice.toLocaleString()}-${maxPrice.toLocaleString()}`;
                   } else {
@@ -726,44 +752,57 @@ export default function Itinerary() {
               return (
                 <View key={index} style={styles.priceBreakdownItem}>
                   <View style={styles.priceBreakdownItemLeft}>
-                    <Text style={styles.priceBreakdownNumber}>{index + 1}.</Text>
+                    <Text style={styles.priceBreakdownNumber}>
+                      {index + 1}.
+                    </Text>
                     <Text style={styles.priceBreakdownName} numberOfLines={1}>
                       {item.place.Name}
                     </Text>
                   </View>
-                  <Text style={[
-                    styles.priceBreakdownPrice,
-                    numericPrice === 0 && styles.priceBreakdownFree
-                  ]}>
+                  <Text
+                    style={[
+                      styles.priceBreakdownPrice,
+                      numericPrice === 0 && styles.priceBreakdownFree,
+                    ]}
+                  >
                     {displayPrice}
                   </Text>
                 </View>
               );
             })}
-            
+
             <View style={styles.priceBreakdownDivider} />
-            
+
             <View style={styles.priceBreakdownItem}>
-              <Text style={styles.priceBreakdownSubtotalLabel}>Subtotal</Text>
+              <TranslatedText style={styles.priceBreakdownSubtotalLabel}>
+                Subtotal
+              </TranslatedText>
               <Text style={styles.priceBreakdownSubtotal}>
-                ₱{(() => {
-                  const subtotal = selectedItems.reduce((sum: number, item: any) => {
-                    const priceString = item.place.Details?.Price || "";
-                    if (!priceString || /free/i.test(priceString)) return sum;
-                    const cleanPrice = priceString.replace(/,/g, "");
-                    const priceMatches = cleanPrice.match(/₱(\d+)(?:–₱(\d+))?/);
-                    if (priceMatches) {
-                      const minPrice = parseInt(priceMatches[1]);
-                      const maxPrice = priceMatches[2] ? parseInt(priceMatches[2]) : minPrice;
-                      return sum + (minPrice + maxPrice) / 2;
-                    }
-                    return sum;
-                  }, 0);
+                ₱
+                {(() => {
+                  const subtotal = selectedItems.reduce(
+                    (sum: number, item: any) => {
+                      const priceString = item.place.Details?.Price || "";
+                      if (!priceString || /free/i.test(priceString)) return sum;
+                      const cleanPrice = priceString.replace(/,/g, "");
+                      const priceMatches =
+                        cleanPrice.match(/₱(\d+)(?:–₱(\d+))?/);
+                      if (priceMatches) {
+                        const minPrice = parseInt(priceMatches[1]);
+                        const maxPrice = priceMatches[2]
+                          ? parseInt(priceMatches[2])
+                          : minPrice;
+                        return sum + (minPrice + maxPrice) / 2;
+                      }
+                      return sum;
+                    },
+                    0
+                  );
                   return Math.round(subtotal).toLocaleString();
                 })()}
               </Text>
             </View>
-            
+
             {(() => {
               // Calculate number of days
               let numberOfDays = 1;
@@ -772,9 +811,13 @@ export default function Itinerary() {
                   const parseDate = (dateStr: string) => {
                     let date = new Date(dateStr);
                     if (isNaN(date.getTime())) {
-                      const parts = dateStr.split('/');
+                      const parts = dateStr.split("/");
                       if (parts.length === 3) {
-                        date = new Date(parseInt(parts[2]), parseInt(parts[0]) - 1, parseInt(parts[1]));
+                        date = new Date(
+                          parseInt(parts[2]),
+                          parseInt(parts[0]) - 1,
+                          parseInt(parts[1])
+                        );
                       }
                     }
                     return date;
@@ -783,7 +826,8 @@ export default function Itinerary() {
                   const end = parseDate(tripInfo.endDate);
                   if (!isNaN(start.getTime()) && !isNaN(end.getTime())) {
                     const diffTime = Math.abs(end.getTime() - start.getTime());
-                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                    const diffDays =
+                      Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
                     numberOfDays = diffDays > 0 ? diffDays : 1;
                   }
                 } catch {
@@ -794,18 +838,23 @@ export default function Itinerary() {
               if (numberOfDays > 1) {
                 return (
                   <View style={styles.priceBreakdownItem}>
-                    <Text style={styles.priceBreakdownLabel}>× {numberOfDays} days</Text>
+                    <Text style={styles.priceBreakdownLabel}>
+                      × {numberOfDays} days
+                    </Text>
                     <Text style={styles.priceBreakdownValue}>
-                      ₱{Math.round(totalPrice / numberOfDays).toLocaleString()}/day
+                      ₱{Math.round(totalPrice / numberOfDays).toLocaleString()}
+                      /day
                     </Text>
                   </View>
                 );
               }
               return null;
             })()}
-            
+
             <View style={styles.priceBreakdownTotalRow}>
-              <Text style={styles.priceBreakdownTotalLabel}>Total</Text>
+              <TranslatedText style={styles.priceBreakdownTotalLabel}>
+                Total
+              </TranslatedText>
               <Text style={styles.priceBreakdownTotalValue}>
                 ₱{totalPrice.toLocaleString()}
               </Text>
@@ -818,12 +867,12 @@ export default function Itinerary() {
           const userBudget = tripInfo.budget || 0;
           const shortfall = totalPrice - userBudget;
 
-          console.log('💰 Finalize Trip - Budget Check:', {
+          console.log("💰 Finalize Trip - Budget Check:", {
             totalPrice,
             userBudget,
             shortfall,
             budgetProvided: tripInfo.budget,
-            shouldShowWarning: totalPrice > userBudget && userBudget > 0
+            shouldShowWarning: totalPrice > userBudget && userBudget > 0,
           });
 
           if (userBudget > 0 && totalPrice > userBudget && shortfall > 0) {
@@ -836,8 +885,12 @@ export default function Itinerary() {
                 />
                 <TranslatedText style={styles.budgetWarningText}>
                   {language === "en-PH"
-                    ? `Your estimated cost exceeds your budget by ₱${Math.round(shortfall).toLocaleString()}. Consider adjusting your selections.`
-                    : `Ang inyong tinatayang gastos ay lumampas sa inyong badyet ng ₱${Math.round(shortfall).toLocaleString()}. Isaalang-alang ang pag-adjust ng inyong mga pagpili.`}
+                    ? `Your estimated cost exceeds your budget by ₱${Math.round(
+                        shortfall
+                      ).toLocaleString()}. Consider adjusting your selections.`
+                    : `Ang inyong tinatayang gastos ay lumampas sa inyong badyet ng ₱${Math.round(
+                        shortfall
+                      ).toLocaleString()}. Isaalang-alang ang pag-adjust ng inyong mga pagpili.`}
                 </TranslatedText>
               </View>
             );

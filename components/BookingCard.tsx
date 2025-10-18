@@ -1,10 +1,6 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-} from "react-native";
+import { View, Text, StyleSheet, Image } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import TranslatedText from "./TranslatedText";
 
 interface BookingCardProps {
   customerName: string;
@@ -30,19 +26,21 @@ export default function BookingCard({
       <View style={styles.userInfo}>
         <Ionicons name="person-circle" size={48} color="#e2e8f0" />
         <View style={styles.userDetails}>
-          <Text style={styles.userName}>{customerName}</Text>
+          <TranslatedText style={styles.userName}>
+            {customerName}
+          </TranslatedText>
           <View style={styles.bookingTags}>
             <View style={styles.tag}>
               <Text style={styles.tagText}>{pax} pax</Text>
             </View>
             <View style={styles.tag}>
-              <Text style={styles.tagText}>{phone}</Text>
+              <TranslatedText style={styles.tagText}>{phone}</TranslatedText>
             </View>
           </View>
         </View>
         <View style={styles.statusContainer}>
           <Ionicons name="checkmark-circle" size={16} color="#10b981" />
-          <Text style={styles.statusText}>Confirmed</Text>
+          <TranslatedText style={styles.statusText}>Confirmed</TranslatedText>
         </View>
       </View>
 
@@ -52,7 +50,9 @@ export default function BookingCard({
             <Text style={styles.timeValue}>{checkIn}</Text>
             <View style={styles.timeLabel}>
               <Ionicons name="arrow-up" size={12} color="#64748b" />
-              <Text style={styles.timeLabelText}>Check in</Text>
+              <TranslatedText style={styles.timeLabelText}>
+                Check in
+              </TranslatedText>
             </View>
           </View>
 
@@ -60,7 +60,9 @@ export default function BookingCard({
             <Text style={styles.timeValue}>{checkOut}</Text>
             <View style={styles.timeLabel}>
               <Ionicons name="arrow-down" size={12} color="#64748b" />
-              <Text style={styles.timeLabelText}>Check out</Text>
+              <TranslatedText style={styles.timeLabelText}>
+                Check out
+              </TranslatedText>
             </View>
           </View>
         </View>
@@ -70,7 +72,9 @@ export default function BookingCard({
             <Text style={styles.infoValue}>{duration} days</Text>
             <View style={styles.infoLabel}>
               <Ionicons name="home-outline" size={12} color="#64748b" />
-              <Text style={styles.infoLabelText}>Duration of Stay</Text>
+              <TranslatedText style={styles.infoLabelText}>
+                Duration of Stay
+              </TranslatedText>
             </View>
           </View>
 
@@ -78,7 +82,9 @@ export default function BookingCard({
             <Text style={styles.infoValue}>₱ {payment.toLocaleString()}</Text>
             <View style={styles.infoLabel}>
               <Ionicons name="card-outline" size={12} color="#64748b" />
-              <Text style={styles.infoLabelText}>Payment</Text>
+              <TranslatedText style={styles.infoLabelText}>
+                Payment
+              </TranslatedText>
             </View>
           </View>
         </View>
@@ -100,15 +106,15 @@ const styles = StyleSheet.create({
     gap: 20,
   },
   userInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
   },
   userAvatar: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#E8F0FE',
+    backgroundColor: "#E8F0FE",
   },
   userDetails: {
     flex: 1,
@@ -121,12 +127,12 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   bookingTags: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
   },
   tag: {
-    backgroundColor: '#51B4EB',
+    backgroundColor: "#51B4EB",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 20,
@@ -137,10 +143,10 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins",
   },
   statusContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
-    backgroundColor: '#ECFDF3',
+    backgroundColor: "#ECFDF3",
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 8,
@@ -154,14 +160,14 @@ const styles = StyleSheet.create({
     gap: 24,
   },
   timeContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     paddingBottom: 24,
     borderBottomWidth: 1,
-    borderBottomColor: '#E2E8F0',
+    borderBottomColor: "#E2E8F0",
   },
   timeBlock: {
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
     gap: 4,
   },
   timeValue: {
@@ -171,8 +177,8 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins-SemiBold",
   },
   timeLabel: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
   },
   timeLabelText: {
@@ -181,11 +187,11 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins",
   },
   infoContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   infoBlock: {
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
     gap: 4,
   },
   infoValue: {
@@ -195,8 +201,8 @@ const styles = StyleSheet.create({
     fontFamily: "Poppins-SemiBold",
   },
   infoLabel: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
   },
   infoLabelText: {

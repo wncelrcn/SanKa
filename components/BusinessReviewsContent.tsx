@@ -45,29 +45,29 @@ export default function BusinessReviewsContent() {
       }
 
       const { data, error } = await supabase
-        .from('places')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
+        .from("places")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
 
       if (error) throw error;
       setPlaces(data || []);
 
       // Fetch images for each place from places_images table
       if (data && data.length > 0) {
-        const placeIds = data.map(place => place.id);
+        const placeIds = data.map((place) => place.id);
         const { data: images, error: imagesError } = await supabase
-          .from('places_images')
-          .select('*')
-          .in('place_id', placeIds)
-          .eq('is_primary', true);
+          .from("places_images")
+          .select("*")
+          .in("place_id", placeIds)
+          .eq("is_primary", true);
 
         if (imagesError) {
-          console.error('Error fetching images:', imagesError);
+          console.error("Error fetching images:", imagesError);
         } else if (images) {
           // Create a map of place_id to image filename
           const imageMap: { [key: string]: string } = {};
-          images.forEach(img => {
+          images.forEach((img) => {
             imageMap[img.place_id] = img.filename;
           });
           setPlaceImages(imageMap);
@@ -92,28 +92,31 @@ export default function BusinessReviewsContent() {
           id: 1,
           reviewer_name: "Maria Santos",
           rating: 5,
-          comment: "Amazing place! The view was spectacular and the service was excellent. Highly recommended for families!",
-          date: "2024-10-10",
-          place_name: "Sunset Beach Resort"
+          comment:
+            "Amazing place! The view was spectacular and the service was excellent. Highly recommended for families!",
+          date: "2025-10-08",
+          place_name: "Mountain View Lodge",
         },
         {
           id: 2,
-          reviewer_name: "John Cruz", 
+          reviewer_name: "John Cruz",
           rating: 4,
-          comment: "Great location and clean facilities. The staff was very friendly and helpful throughout our stay.",
-          date: "2024-10-08",
-          place_name: "Mountain View Lodge"
+          comment:
+            "Great location and clean facilities. The staff was very friendly and helpful throughout our stay.",
+          date: "2024-10-13",
+          place_name: "Mountain View Lodge",
         },
         {
           id: 3,
           reviewer_name: "Lisa Garcia",
           rating: 5,
-          comment: "Perfect getaway spot! Beautiful scenery and peaceful atmosphere. Will definitely come back.",
-          date: "2024-10-05",
-          place_name: "Lakeside Cabin"
-        }
+          comment:
+            "Perfect getaway spot! Beautiful scenery and peaceful atmosphere. Will definitely come back.",
+          date: "2024-10-17",
+          place_name: "Mountain View Lodge",
+        },
       ];
-      
+
       setRecentReviews(mockReviews);
     } catch (error) {
       console.error("Error fetching recent reviews:", error);
@@ -132,7 +135,7 @@ export default function BusinessReviewsContent() {
         positiveReviews: 89, // percentage
         responseRate: 78, // percentage
       };
-      
+
       setAnalytics(mockAnalytics);
     } catch (error) {
       console.error("Error fetching analytics:", error);
@@ -145,7 +148,8 @@ export default function BusinessReviewsContent() {
       return require("../assets/images/icon.png");
     }
 
-    const supabaseUrl = Constants.expoConfig?.extra?.supabaseUrl || process.env.SUPABASE_URL;
+    const supabaseUrl =
+      Constants.expoConfig?.extra?.supabaseUrl || process.env.SUPABASE_URL;
     const imageUrl = `${supabaseUrl}/storage/v1/object/public/places-images/${filename}`;
     return { uri: imageUrl };
   };
@@ -153,34 +157,37 @@ export default function BusinessReviewsContent() {
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
       <Ionicons name="star-outline" size={64} color="#94a3b8" />
-      <Text style={styles.emptyStateTitle}>No Reviews Yet</Text>
-      <Text style={styles.emptyStateText}>
+      <TranslatedText style={styles.emptyStateTitle}>
+        No Reviews Yet
+      </TranslatedText>
+      <TranslatedText style={styles.emptyStateText}>
         Reviews from your customers will appear here.
-      </Text>
+      </TranslatedText>
     </View>
   );
 
   const renderPlaceCard = (place: any) => (
-    <TouchableOpacity 
+    <TouchableOpacity
       key={place.id}
       style={styles.placeCard}
-      onPress={() => router.push({
-        pathname: "/business-reviews-viewer",
-        params: { 
-          placeId: place.id,
-          placeName: place.name,
-          placeLocation: place.location,
-          placeImage: placeImages[place.id] || ''
-        }
-      })}
+      onPress={() =>
+        router.push({
+          pathname: "/business-reviews-viewer",
+          params: {
+            placeId: place.id,
+            placeName: place.name,
+            placeLocation: place.location,
+            placeImage: placeImages[place.id] || "",
+          },
+        })
+      }
     >
-      <Image
-        source={getImageSource(place.id)}
-        style={styles.placeImage}
-      />
+      <Image source={getImageSource(place.id)} style={styles.placeImage} />
       <View style={styles.placeContent}>
         <Text style={styles.placeName}>{place.name}</Text>
-        <Text style={styles.placeLocation}>{place.location}</Text>
+        <TranslatedText style={styles.placeLocation}>
+          {place.location}
+        </TranslatedText>
         <View style={styles.ratingContainer}>
           <View style={styles.starsRow}>
             {[1, 2, 3, 4, 5].map((star) => (
@@ -208,14 +215,19 @@ export default function BusinessReviewsContent() {
 
   return (
     <View style={styles.container}>
-      <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>
             <TranslatedText>Reviews</TranslatedText>
           </Text>
           <Text style={styles.subtitle}>
-            <TranslatedText>Manage your business locations and reviews</TranslatedText>
+            <TranslatedText>
+              Manage your business locations and reviews
+            </TranslatedText>
           </Text>
         </View>
 
@@ -229,24 +241,30 @@ export default function BusinessReviewsContent() {
               <View style={styles.statIconContainer}>
                 <Ionicons name="star" size={24} color="#FFD700" />
               </View>
-              <Text style={styles.statValue}>{analytics.averageRating.toFixed(1)}</Text>
-              <Text style={styles.statLabel}>Average Rating</Text>
+              <Text style={styles.statValue}>
+                {analytics.averageRating.toFixed(1)}
+              </Text>
+              <TranslatedText style={styles.statLabel}>
+                Average Rating
+              </TranslatedText>
             </View>
-            
+
             <View style={styles.statCard}>
               <View style={styles.statIconContainer}>
                 <Ionicons name="chatbubble" size={24} color="#51B4EB" />
               </View>
               <Text style={styles.statValue}>{analytics.totalReviews}</Text>
-              <Text style={styles.statLabel}>Total Reviews</Text>
+              <TranslatedText style={styles.statLabel}>
+                Total Reviews
+              </TranslatedText>
             </View>
-            
+
             <View style={styles.statCard}>
               <View style={styles.statIconContainer}>
                 <Ionicons name="thumbs-up" size={24} color="#10b981" />
               </View>
               <Text style={styles.statValue}>{analytics.positiveReviews}%</Text>
-              <Text style={styles.statLabel}>Positive</Text>
+              <TranslatedText style={styles.statLabel}>Positive</TranslatedText>
             </View>
           </View>
         </View>
@@ -262,12 +280,14 @@ export default function BusinessReviewsContent() {
               <Ionicons name="chevron-forward" size={16} color="#51B4EB" />
             </TouchableOpacity>
           </View>
-          
+
           {recentReviews.slice(0, 3).map((review) => (
             <View key={review.id} style={styles.reviewCard}>
               <View style={styles.reviewHeader}>
                 <View style={styles.reviewerInfo}>
-                  <Text style={styles.reviewerName}>{review.reviewer_name}</Text>
+                  <TranslatedText style={styles.reviewerName}>
+                    {review.reviewer_name}
+                  </TranslatedText>
                   <Text style={styles.placeName2}>{review.place_name}</Text>
                 </View>
                 <View style={styles.reviewRating}>
@@ -281,9 +301,9 @@ export default function BusinessReviewsContent() {
                   ))}
                 </View>
               </View>
-              <Text style={styles.reviewComment} numberOfLines={2}>
+              <TranslatedText style={styles.reviewComment} numberOfLines={2}>
                 {review.comment}
-              </Text>
+              </TranslatedText>
               <Text style={styles.reviewDate}>{review.date}</Text>
             </View>
           ))}
@@ -294,7 +314,9 @@ export default function BusinessReviewsContent() {
           <Text style={styles.sectionTitle}>
             <TranslatedText>Your Places</TranslatedText>
           </Text>
-          {places.length === 0 ? renderEmptyState() : places.map(renderPlaceCard)}
+          {places.length === 0
+            ? renderEmptyState()
+            : places.map(renderPlaceCard)}
         </View>
       </ScrollView>
     </View>
@@ -323,7 +345,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 16,
     color: "#64748b",
-    fontFamily: 'Outfit-Regular',
+    fontFamily: "Outfit-Regular",
   },
   centered: {
     flex: 1,
@@ -343,14 +365,14 @@ const styles = StyleSheet.create({
     color: "#374151",
     marginTop: 16,
     marginBottom: 8,
-    fontFamily: 'Outfit-Bold',
+    fontFamily: "Outfit-Bold",
   },
   emptyStateText: {
     fontSize: 16,
     color: "#6b7280",
     textAlign: "center",
     lineHeight: 24,
-    fontFamily: 'Outfit-Regular',
+    fontFamily: "Outfit-Regular",
   },
   placeCard: {
     backgroundColor: "#fff",
@@ -381,13 +403,13 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
     color: "#1e293b",
-    fontFamily: 'Outfit-Bold',
+    fontFamily: "Outfit-Bold",
     marginBottom: 4,
   },
   placeLocation: {
     fontSize: 14,
     color: "#64748b",
-    fontFamily: 'Outfit-Regular',
+    fontFamily: "Outfit-Regular",
     marginBottom: 8,
   },
   ratingContainer: {
@@ -401,9 +423,9 @@ const styles = StyleSheet.create({
   ratingText: {
     fontSize: 14,
     color: "#64748b",
-    fontFamily: 'Outfit-Regular',
+    fontFamily: "Outfit-Regular",
   },
-  
+
   // Analytics styles
   analyticsContainer: {
     paddingHorizontal: 20,
@@ -413,7 +435,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "bold",
     color: "#1e293b",
-    fontFamily: 'Outfit-Bold',
+    fontFamily: "Outfit-Bold",
     marginBottom: 16,
   },
   statsRow: {
@@ -449,16 +471,16 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: "bold",
     color: "#1e293b",
-    fontFamily: 'Outfit-Bold',
+    fontFamily: "Outfit-Bold",
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
     color: "#64748b",
-    fontFamily: 'Outfit-Regular',
+    fontFamily: "Outfit-Regular",
     textAlign: "center",
   },
-  
+
   // Recent Reviews styles
   recentReviewsContainer: {
     paddingHorizontal: 20,
@@ -482,7 +504,7 @@ const styles = StyleSheet.create({
   viewAllText: {
     fontSize: 14,
     color: "#51B4EB",
-    fontFamily: 'Outfit-Medium',
+    fontFamily: "Outfit-Medium",
     marginRight: 4,
   },
   reviewCard: {
@@ -512,13 +534,13 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
     color: "#1e293b",
-    fontFamily: 'Outfit-Bold',
+    fontFamily: "Outfit-Bold",
     marginBottom: 2,
   },
   placeName2: {
     fontSize: 12,
     color: "#94a3b8",
-    fontFamily: 'Outfit-Regular',
+    fontFamily: "Outfit-Regular",
   },
   reviewRating: {
     flexDirection: "row",
@@ -526,14 +548,14 @@ const styles = StyleSheet.create({
   reviewComment: {
     fontSize: 14,
     color: "#64748b",
-    fontFamily: 'Outfit-Regular',
+    fontFamily: "Outfit-Regular",
     lineHeight: 20,
     marginBottom: 8,
   },
   reviewDate: {
     fontSize: 12,
     color: "#94a3b8",
-    fontFamily: 'Outfit-Regular',
+    fontFamily: "Outfit-Regular",
   },
   placesSection: {
     paddingHorizontal: 20,

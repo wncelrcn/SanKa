@@ -278,16 +278,20 @@ export default function Dashboard() {
                   />
                   <View style={styles.slideOverlay}>
                     <View style={styles.slideTextContainer}>
-                      <Text style={styles.slideTitle}>{item.title}</Text>
-                      <Text style={styles.slideDescription}>
+                      <TranslatedText style={styles.slideTitle}>
+                        {item.title}
+                      </TranslatedText>
+                      <TranslatedText style={styles.slideDescription}>
                         {item.description}
-                      </Text>
+                      </TranslatedText>
                     </View>
                     <TouchableOpacity
                       style={styles.slideButton}
                       onPress={() => handleRevealResults(item.url)}
                     >
-                      <Text style={styles.slideButtonText}>Learn More</Text>
+                      <TranslatedText style={styles.slideButtonText}>
+                        Learn More
+                      </TranslatedText>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -345,9 +349,9 @@ export default function Dashboard() {
                         <Text style={styles.recentTripDestination}>
                           {trip.destination}
                         </Text>
-                        <Text style={styles.recentTripDuration}>
+                        <TranslatedText style={styles.recentTripDuration}>
                           {trip.days_hours}
-                        </Text>
+                        </TranslatedText>
                         <Text style={styles.recentTripCost}>
                           ₱{trip.total_cost?.toLocaleString()}
                         </Text>
@@ -356,7 +360,9 @@ export default function Dashboard() {
                         style={styles.viewButton}
                         onPress={() => handleRecentTripPress(trip)}
                       >
-                        <Text style={styles.viewButtonText}>View</Text>
+                        <TranslatedText style={styles.viewButtonText}>
+                          View
+                        </TranslatedText>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -380,12 +386,14 @@ export default function Dashboard() {
                   color="#51B4EB"
                 />
                 <View style={styles.categoryTextContainer}>
-                  <Text style={styles.categoryTitle}>{category}</Text>
-                  <Text style={styles.categoryDescription}>
+                  <TranslatedText style={styles.categoryTitle}>
+                    {category}
+                  </TranslatedText>
+                  <TranslatedText style={styles.categoryDescription}>
                     {CATEGORY_DESCRIPTIONS[
                       category as keyof typeof CATEGORY_DESCRIPTIONS
                     ] || "Discover amazing places"}
-                  </Text>
+                  </TranslatedText>
                 </View>
               </View>
               <Text style={styles.categoryCount}>

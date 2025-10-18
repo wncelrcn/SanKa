@@ -10,7 +10,7 @@ import {
 import { useState, useEffect, useCallback } from "react";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect } from "@react-navigation/native";
 import { supabase } from "../lib/supabase";
 import { storageService } from "../lib/storage";
 import TranslatedText from "../components/TranslatedText";
@@ -31,7 +31,7 @@ export default function BusinessDashboardContent() {
   const fetchBusinessData = async () => {
     try {
       setLoading(true);
-      
+
       // Get the current user's ID
       const userId = await storageService.getUserId();
       if (!userId) {
@@ -42,12 +42,12 @@ export default function BusinessDashboardContent() {
       }
 
       console.log("Fetching business data for user:", userId);
-      
+
       const { data, error } = await supabase
-        .from('places')
-        .select('*')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
+        .from("places")
+        .select("*")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false });
 
       if (error) {
         console.error("Error fetching business data:", error);
@@ -56,22 +56,22 @@ export default function BusinessDashboardContent() {
 
       console.log("Fetched business data:", data);
       setBusinessData(data || []);
-      
+
       // Fetch images for each place from places_images table
       if (data && data.length > 0) {
-        const placeIds = data.map(place => place.id);
+        const placeIds = data.map((place) => place.id);
         const { data: images, error: imagesError } = await supabase
-          .from('places_images')
-          .select('*')
-          .in('place_id', placeIds)
-          .eq('is_primary', true);
+          .from("places_images")
+          .select("*")
+          .in("place_id", placeIds)
+          .eq("is_primary", true);
 
         if (imagesError) {
-          console.error('Error fetching images:', imagesError);
+          console.error("Error fetching images:", imagesError);
         } else if (images) {
           // Create a map of place_id to image filename
           const imageMap: { [key: string]: string } = {};
-          images.forEach(img => {
+          images.forEach((img) => {
             imageMap[img.place_id] = img.filename;
           });
           setPlaceImages(imageMap);
@@ -86,12 +86,13 @@ export default function BusinessDashboardContent() {
 
   const getImageSource = (placeId: string) => {
     const filename = placeImages[placeId];
-    
+
     if (!filename) {
       return require("../assets/images/icon.png");
     }
 
-    const supabaseUrl = Constants.expoConfig?.extra?.supabaseUrl || process.env.SUPABASE_URL;
+    const supabaseUrl =
+      Constants.expoConfig?.extra?.supabaseUrl || process.env.SUPABASE_URL;
     const imageUrl = `${supabaseUrl}/storage/v1/object/public/places-images/${filename}`;
     return { uri: imageUrl };
   };
@@ -99,48 +100,52 @@ export default function BusinessDashboardContent() {
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
       <Ionicons name="business-outline" size={64} color="#94a3b8" />
-      <Text style={styles.emptyStateTitle}>No Places Added Yet</Text>
-      <Text style={styles.emptyStateText}>
+      <TranslatedText style={styles.emptyStateTitle}>
+        No Places Added Yet
+      </TranslatedText>
+      <TranslatedText style={styles.emptyStateText}>
         Start managing your business by adding your first place.
-      </Text>
-      <TouchableOpacity 
+      </TranslatedText>
+      <TouchableOpacity
         style={styles.addButton}
         onPress={() => router.push("/business-onboarding")}
       >
-        <Text style={styles.addButtonText}>Add Place</Text>
+        <TranslatedText style={styles.addButtonText}>Add Place</TranslatedText>
       </TouchableOpacity>
     </View>
   );
 
   const renderPlaceCard = (place: any) => (
-    <TouchableOpacity 
+    <TouchableOpacity
       key={place.id}
       style={styles.placeCard}
-      onPress={() => router.push({
-        pathname: "/business-place-viewer",
-        params: { id: place.id }
-      })}
+      onPress={() =>
+        router.push({
+          pathname: "/business-place-viewer",
+          params: { id: place.id },
+        })
+      }
     >
-      <Image
-        source={getImageSource(place.id)}
-        style={styles.placeImage}
-      />
+      <Image source={getImageSource(place.id)} style={styles.placeImage} />
       <View style={styles.placeContent}>
         <Text style={styles.placeName}>{place.name}</Text>
-        <Text style={styles.placeLocation}>{place.location}</Text>
+        <TranslatedText style={styles.placeLocation}>
+          {place.location}
+        </TranslatedText>
       </View>
     </TouchableOpacity>
   );
 
   return (
-    <ScrollView 
+    <ScrollView
       style={styles.container}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text style={styles.title}>Manage your Business</Text>
-        <Text style={styles.subtitle}>Business Profile</Text>
+        <TranslatedText style={styles.title}>
+          Manage your Business
+        </TranslatedText>
       </View>
 
       {loading ? (
@@ -152,11 +157,11 @@ export default function BusinessDashboardContent() {
       ) : (
         <View style={styles.placesContainer}>
           {businessData?.map(renderPlaceCard)}
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.addMoreCard}
             onPress={() => router.push("/business-onboarding")}
           >
-            <Text style={styles.addMoreText}>Add More</Text>
+            <TranslatedText style={styles.addMoreText}>Add More</TranslatedText>
           </TouchableOpacity>
         </View>
       )}
@@ -182,7 +187,7 @@ const styles = StyleSheet.create({
     color: "#1e293b",
     fontFamily: "Poppins-Bold",
   },
-   subtitle: {
+  subtitle: {
     fontSize: 16,
     color: "#64748b",
     fontFamily: "Poppins",

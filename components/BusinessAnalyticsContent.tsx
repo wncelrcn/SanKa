@@ -11,19 +11,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../lib/supabase";
 import { storageService } from "../lib/storage";
 import TranslatedText from "../components/TranslatedText";
-import {
-  LineChart,
-  BarChart,
-  PieChart,
-} from "react-native-chart-kit";
+import { LineChart, BarChart, PieChart } from "react-native-chart-kit";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 // Chart configuration
 const chartConfig = {
-  backgroundColor: '#ffffff',
-  backgroundGradientFrom: '#ffffff',
-  backgroundGradientTo: '#ffffff',
+  backgroundColor: "#ffffff",
+  backgroundGradientFrom: "#ffffff",
+  backgroundGradientTo: "#ffffff",
   decimalPlaces: 0,
   color: (opacity = 1) => `rgba(81, 180, 235, ${opacity})`,
   labelColor: (opacity = 1) => `rgba(100, 116, 139, ${opacity})`,
@@ -31,9 +27,9 @@ const chartConfig = {
     borderRadius: 16,
   },
   propsForDots: {
-    r: '6',
-    strokeWidth: '2',
-    stroke: '#ffffff',
+    r: "6",
+    strokeWidth: "2",
+    stroke: "#ffffff",
   },
 };
 
@@ -44,7 +40,7 @@ export default function BusinessAnalyticsContent() {
   const [viewFilter, setViewFilter] = useState("Weekly");
   const [metricFilter, setMetricFilter] = useState("Revenue");
   const [demographicsFilter, setDemographicsFilter] = useState("Demographics");
-  
+
   // Static data for the demo
   const analyticsData = {
     totalBookings: 26,
@@ -86,24 +82,24 @@ export default function BusinessAnalyticsContent() {
 
   const revenueBreakdownData = [
     {
-      name: 'Accommodation',
+      name: "Accommodation",
       population: 67,
-      color: '#60a5fa',
-      legendFontColor: '#1e293b',
+      color: "#60a5fa",
+      legendFontColor: "#1e293b",
       legendFontSize: 12,
     },
     {
-      name: 'Food & Beverage',
+      name: "Food & Beverage",
       population: 27,
-      color: '#fb923c',
-      legendFontColor: '#1e293b',
+      color: "#fb923c",
+      legendFontColor: "#1e293b",
       legendFontSize: 12,
     },
     {
-      name: 'Activities',
+      name: "Activities",
       population: 32,
-      color: '#ec4899',
-      legendFontColor: '#1e293b',
+      color: "#ec4899",
+      legendFontColor: "#1e293b",
       legendFontSize: 12,
     },
   ];
@@ -122,52 +118,78 @@ export default function BusinessAnalyticsContent() {
   }, []);
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-PH', {
-      style: 'currency',
-      currency: 'PHP',
+    return new Intl.NumberFormat("en-PH", {
+      style: "currency",
+      currency: "PHP",
       minimumFractionDigits: 0,
     }).format(amount);
   };
 
-  const renderMetricCard = (title: string, value: string | number, growth?: number, icon?: string, color?: string) => (
+  const renderMetricCard = (
+    title: string,
+    value: string | number,
+    growth?: number,
+    icon?: string,
+    color?: string
+  ) => (
     <View style={styles.metricCard}>
       <View style={styles.metricHeader}>
-        <View style={[styles.metricIcon, { backgroundColor: color || '#f0f9ff' }]}>
-          <Ionicons name={icon as any || "analytics-outline"} size={24} color={color || "#51B4EB"} />
+        <View
+          style={[styles.metricIcon, { backgroundColor: color || "#f0f9ff" }]}
+        >
+          <Ionicons
+            name={(icon as any) || "analytics-outline"}
+            size={24}
+            color={color || "#51B4EB"}
+          />
         </View>
         {growth !== undefined && (
-          <View style={[styles.growthBadge, { backgroundColor: growth >= 0 ? '#dcfce7' : '#fee2e2' }]}>
-            <Ionicons 
-              name={growth >= 0 ? "trending-up" : "trending-down"} 
-              size={12} 
-              color={growth >= 0 ? '#16a34a' : '#dc2626'} 
+          <View
+            style={[
+              styles.growthBadge,
+              { backgroundColor: growth >= 0 ? "#dcfce7" : "#fee2e2" },
+            ]}
+          >
+            <Ionicons
+              name={growth >= 0 ? "trending-up" : "trending-down"}
+              size={12}
+              color={growth >= 0 ? "#16a34a" : "#dc2626"}
             />
-            <Text style={[styles.growthText, { color: growth >= 0 ? '#16a34a' : '#dc2626' }]}>
+            <Text
+              style={[
+                styles.growthText,
+                { color: growth >= 0 ? "#16a34a" : "#dc2626" },
+              ]}
+            >
               {Math.abs(growth)}%
             </Text>
           </View>
         )}
       </View>
       <Text style={styles.metricValue}>{value}</Text>
-      <Text style={styles.metricTitle}>{title}</Text>
+      <TranslatedText style={styles.metricTitle}>{title}</TranslatedText>
     </View>
   );
 
   return (
-    <ScrollView 
+    <ScrollView
       style={styles.container}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text style={styles.title}>Analytics</Text>
-        <Text style={styles.subtitle}>Track your business performance</Text>
+        <TranslatedText style={styles.title}>Analytics</TranslatedText>
+        <TranslatedText style={styles.subtitle}>
+          Track your business performance
+        </TranslatedText>
       </View>
 
       {/* Filter Section */}
       <View style={styles.filterContainer}>
         <TouchableOpacity style={styles.filterButton}>
-          <Text style={styles.filterButtonText}>{timeFilter}</Text>
+          <TranslatedText style={styles.filterButtonText}>
+            {timeFilter}
+          </TranslatedText>
           <Ionicons name="chevron-down" size={16} color="#51B4EB" />
         </TouchableOpacity>
       </View>
@@ -175,42 +197,45 @@ export default function BusinessAnalyticsContent() {
       {/* Key Metrics Grid */}
       <View style={styles.metricsGrid}>
         {renderMetricCard(
-          "Total Bookings", 
-          analyticsData.totalBookings, 
-          analyticsData.bookingGrowth, 
-          "calendar-outline", 
+          "Total Bookings",
+          analyticsData.totalBookings,
+          analyticsData.bookingGrowth,
+          "calendar-outline",
           "#51B4EB"
         )}
         {renderMetricCard(
-          "Revenue", 
-          formatCurrency(analyticsData.revenue), 
-          analyticsData.revenueGrowth, 
-          "cash-outline", 
+          "Revenue",
+          formatCurrency(analyticsData.revenue),
+          analyticsData.revenueGrowth,
+          "cash-outline",
           "#10b981"
         )}
         {renderMetricCard(
-          "Profit", 
-          formatCurrency(analyticsData.profit), 
-          undefined, 
-          "trending-up-outline", 
+          "Profit",
+          formatCurrency(analyticsData.profit),
+          undefined,
+          "trending-up-outline",
           "#8b5cf6"
         )}
         {renderMetricCard(
-          "Occupancy Rate", 
-          `${analyticsData.occupancyRate}%`, 
-          undefined, 
-          "home-outline", 
+          "Occupancy Rate",
+          `${analyticsData.occupancyRate}%`,
+          undefined,
+          "home-outline",
           "#f59e0b"
         )}
-        
       </View>
 
       {/* Trend Section */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Performance Trends</Text>
+          <TranslatedText style={styles.sectionTitle}>
+            Performance Trends
+          </TranslatedText>
           <TouchableOpacity style={styles.filterButtonSmall}>
-            <Text style={styles.filterButtonTextSmall}>{trendFilter}</Text>
+            <TranslatedText style={styles.filterButtonTextSmall}>
+              {trendFilter}
+            </TranslatedText>
             <Ionicons name="chevron-down" size={12} color="#51B4EB" />
           </TouchableOpacity>
         </View>
@@ -219,20 +244,20 @@ export default function BusinessAnalyticsContent() {
         <View style={styles.chartContainer}>
           <LineChart
             data={{
-              labels: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+              labels: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
               datasets: [
                 {
                   data: [120, 180, 150, 230, 300, 280, 270],
                   color: (opacity = 1) => `rgba(81, 180, 235, ${opacity})`,
-                  strokeWidth: 3
+                  strokeWidth: 3,
                 },
                 {
                   data: [100, 120, 140, 90, 160, 140, 120],
                   color: (opacity = 1) => `rgba(226, 232, 240, ${opacity})`,
-                  strokeWidth: 3
-                }
+                  strokeWidth: 3,
+                },
               ],
-              legend: [metricFilter]
+              legend: [metricFilter],
             }}
             width={SCREEN_WIDTH * 0.85}
             height={200}
@@ -255,8 +280,10 @@ export default function BusinessAnalyticsContent() {
 
       {/* Revenue Breakdown Section */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Revenue Breakdown</Text>
-        
+        <TranslatedText style={styles.sectionTitle}>
+          Revenue Breakdown
+        </TranslatedText>
+
         <View style={styles.pieChartContainer}>
           <View style={styles.pieChartWrapper}>
             <PieChart
@@ -274,19 +301,31 @@ export default function BusinessAnalyticsContent() {
               center={[10, 10]}
             />
           </View>
-          
+
           <View style={styles.pieLabels}>
             <View style={styles.pieLabelItem}>
-              <View style={[styles.pieLabelColor, { backgroundColor: '#60a5fa' }]} />
-              <Text style={styles.pieLabelText}>Accommodation 67%</Text>
+              <View
+                style={[styles.pieLabelColor, { backgroundColor: "#60a5fa" }]}
+              />
+              <TranslatedText style={styles.pieLabelText}>
+                Accommodation 67%
+              </TranslatedText>
             </View>
             <View style={styles.pieLabelItem}>
-              <View style={[styles.pieLabelColor, { backgroundColor: '#fb923c' }]} />
-              <Text style={styles.pieLabelText}>Food & Beverage 27%</Text>
+              <View
+                style={[styles.pieLabelColor, { backgroundColor: "#fb923c" }]}
+              />
+              <TranslatedText style={styles.pieLabelText}>
+                Food & Beverage 27%
+              </TranslatedText>
             </View>
             <View style={styles.pieLabelItem}>
-              <View style={[styles.pieLabelColor, { backgroundColor: '#ec4899' }]} />
-              <Text style={styles.pieLabelText}>Activities 32%</Text>
+              <View
+                style={[styles.pieLabelColor, { backgroundColor: "#ec4899" }]}
+              />
+              <TranslatedText style={styles.pieLabelText}>
+                Activities 32%
+              </TranslatedText>
             </View>
           </View>
         </View>
@@ -294,17 +333,19 @@ export default function BusinessAnalyticsContent() {
 
       {/* Performance Comparison */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Performance Comparison</Text>
-        
+        <TranslatedText style={styles.sectionTitle}>
+          Performance Comparison
+        </TranslatedText>
+
         <View style={styles.barChartContainer}>
           <BarChart
             data={{
-              labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Today'],
+              labels: ["Mon", "Tue", "Wed", "Thu", "Today"],
               datasets: [
                 {
                   data: [45, 52, 48, 65, 70],
-                }
-              ]
+                },
+              ],
             }}
             width={SCREEN_WIDTH * 0.8}
             height={200}
@@ -328,34 +369,56 @@ export default function BusinessAnalyticsContent() {
 
       {/* Insights Section */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Customer Insights</Text>
-        
+        <TranslatedText style={styles.sectionTitle}>
+          Customer Insights
+        </TranslatedText>
+
         <View style={styles.insightsGrid}>
           <View style={styles.insightColumn}>
             <View style={styles.insightCard}>
-              <Text style={styles.insightTitle}>Peak Hours</Text>
-              <Text style={styles.insightValue}>2PM - 6PM</Text>
-              <Text style={styles.insightDescription}>Most bookings occur during afternoon</Text>
+              <TranslatedText style={styles.insightTitle}>
+                Peak Hours
+              </TranslatedText>
+              <TranslatedText style={styles.insightValue}>
+                2PM - 6PM
+              </TranslatedText>
+              <TranslatedText style={styles.insightDescription}>
+                Most bookings occur during afternoon
+              </TranslatedText>
             </View>
-            
+
             <View style={styles.insightCard}>
-              <Text style={styles.insightTitle}>Top Age Group</Text>
-              <Text style={styles.insightValue}>25-34</Text>
-              <Text style={styles.insightDescription}>Primary demographic segment</Text>
+              <TranslatedText style={styles.insightTitle}>
+                Top Age Group
+              </TranslatedText>
+              <TranslatedText style={styles.insightValue}>25-34</TranslatedText>
+              <TranslatedText style={styles.insightDescription}>
+                Primary demographic segment
+              </TranslatedText>
             </View>
           </View>
-          
+
           <View style={styles.insightColumn}>
             <View style={styles.insightCard}>
-              <Text style={styles.insightTitle}>Avg. Stay</Text>
-              <Text style={styles.insightValue}>2.5 Days</Text>
-              <Text style={styles.insightDescription}>Typical duration per booking</Text>
+              <TranslatedText style={styles.insightTitle}>
+                Avg. Stay
+              </TranslatedText>
+              <TranslatedText style={styles.insightValue}>
+                2.5 Days
+              </TranslatedText>
+              <TranslatedText style={styles.insightDescription}>
+                Typical duration per booking
+              </TranslatedText>
             </View>
-            
+
             <View style={styles.insightCard}>
-              <Text style={styles.insightTitle}>Return Rate</Text>
-              <Text style={styles.insightValue}>35%</Text>
-              <Text style={styles.insightDescription}>Customers who book again</Text>
+              <TranslatedText style={styles.insightTitle}>
+                Return Rate
+              </TranslatedText>
+              <TranslatedText style={styles.insightValue}>35%</TranslatedText>
+              <TranslatedText style={styles.insightDescription}>
+                Customers who book again
+              </TranslatedText>
             </View>
           </View>
         </View>
@@ -364,102 +427,167 @@ export default function BusinessAnalyticsContent() {
       {/* AI Insights Section */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>AI Business Insights</Text>
+          <TranslatedText style={styles.sectionTitle}>
+            AI Business Insights
+          </TranslatedText>
           <View style={styles.aiBadge}>
             <Ionicons name="sparkles" size={14} color="#64748b" />
-            <Text style={styles.aiBadgeText}>AI Powered</Text>
+            <TranslatedText style={styles.aiBadgeText}>
+              AI Powered
+            </TranslatedText>
           </View>
         </View>
-        
+
         <View style={styles.aiInsightsContainer}>
           <View style={styles.aiInsightCard}>
             <View style={styles.aiInsightHeader}>
-              <View style={[styles.aiInsightIcon, { backgroundColor: '#dcfce7' }]}>
+              <View
+                style={[styles.aiInsightIcon, { backgroundColor: "#dcfce7" }]}
+              >
                 <Ionicons name="trending-up" size={20} color="#10b981" />
               </View>
               <View style={styles.aiInsightTitleContainer}>
-                <Text style={styles.aiInsightTitle}>Revenue Opportunity</Text>
+                <TranslatedText style={styles.aiInsightTitle}>
+                  Revenue Opportunity
+                </TranslatedText>
                 <View style={styles.aiInsightBadge}>
-                  <Text style={styles.aiInsightBadgeText}>+15-20%</Text>
+                  <TranslatedText style={styles.aiInsightBadgeText}>
+                    +15-20%
+                  </TranslatedText>
                 </View>
               </View>
             </View>
-            <Text style={styles.aiInsightText}>
-              Your peak booking hours (2PM-6PM) suggest implementing dynamic pricing could increase revenue by 15-20%. Consider offering early bird discounts for morning bookings.
-            </Text>
+            <TranslatedText style={styles.aiInsightText}>
+              Your peak booking hours (2PM-6PM) suggest implementing dynamic
+              pricing could increase revenue by 15-20%. Consider offering early
+              bird discounts for morning bookings.
+            </TranslatedText>
             <View style={styles.aiInsightFooter}>
               <View style={styles.aiInsightTag}>
                 <Ionicons name="time-outline" size={12} color="#6b7280" />
-                <Text style={styles.aiInsightTagText}>Peak Hours Analysis</Text>
+                <TranslatedText style={styles.aiInsightTagText}>
+                  Peak Hours Analysis
+                </TranslatedText>
               </View>
             </View>
           </View>
 
           <View style={styles.aiInsightCard}>
             <View style={styles.aiInsightHeader}>
-              <View style={[styles.aiInsightIcon, { backgroundColor: '#dbeafe' }]}>
+              <View
+                style={[styles.aiInsightIcon, { backgroundColor: "#dbeafe" }]}
+              >
                 <Ionicons name="people" size={20} color="#51B4EB" />
               </View>
               <View style={styles.aiInsightTitleContainer}>
-                <Text style={styles.aiInsightTitle}>Customer Retention</Text>
-                <View style={[styles.aiInsightBadge, { backgroundColor: '#dbeafe' }]}>
-                  <Text style={[styles.aiInsightBadgeText, { color: '#51B4EB' }]}>35% → 45%</Text>
+                <TranslatedText style={styles.aiInsightTitle}>
+                  Customer Retention
+                </TranslatedText>
+                <View
+                  style={[
+                    styles.aiInsightBadge,
+                    { backgroundColor: "#dbeafe" },
+                  ]}
+                >
+                  <TranslatedText
+                    style={[styles.aiInsightBadgeText, { color: "#51B4EB" }]}
+                  >
+                    35% → 45%
+                  </TranslatedText>
                 </View>
               </View>
             </View>
-            <Text style={styles.aiInsightText}>
-              With a 35% return rate, focus on loyalty programs targeting your primary demographic (25-34 age group) to boost repeat bookings to 45%.
-            </Text>
+            <TranslatedText style={styles.aiInsightText}>
+              With a 35% return rate, focus on loyalty programs targeting your
+              primary demographic (25-34 age group) to boost repeat bookings to
+              45%.
+            </TranslatedText>
             <View style={styles.aiInsightFooter}>
               <View style={styles.aiInsightTag}>
                 <Ionicons name="heart-outline" size={12} color="#6b7280" />
-                <Text style={styles.aiInsightTagText}>Loyalty Strategy</Text>
+                <TranslatedText style={styles.aiInsightTagText}>
+                  Loyalty Strategy
+                </TranslatedText>
               </View>
             </View>
           </View>
 
           <View style={styles.aiInsightCard}>
             <View style={styles.aiInsightHeader}>
-              <View style={[styles.aiInsightIcon, { backgroundColor: '#fef3c7' }]}>
+              <View
+                style={[styles.aiInsightIcon, { backgroundColor: "#fef3c7" }]}
+              >
                 <Ionicons name="calendar" size={20} color="#f59e0b" />
               </View>
               <View style={styles.aiInsightTitleContainer}>
-                <Text style={styles.aiInsightTitle}>Seasonal Strategy</Text>
-                <View style={[styles.aiInsightBadge, { backgroundColor: '#fef3c7' }]}>
-                  <Text style={[styles.aiInsightBadgeText, { color: '#d97706' }]}>85% Capacity</Text>
+                <TranslatedText style={styles.aiInsightTitle}>
+                  Seasonal Strategy
+                </TranslatedText>
+                <View
+                  style={[
+                    styles.aiInsightBadge,
+                    { backgroundColor: "#fef3c7" },
+                  ]}
+                >
+                  <TranslatedText
+                    style={[styles.aiInsightBadgeText, { color: "#d97706" }]}
+                  >
+                    85% Capacity
+                  </TranslatedText>
                 </View>
               </View>
             </View>
-            <Text style={styles.aiInsightText}>
-              Your 85% occupancy rate indicates high demand. Consider expanding services during peak seasons or offering package deals to maximize revenue per guest.
-            </Text>
+            <TranslatedText style={styles.aiInsightText}>
+              Your 85% occupancy rate indicates high demand. Consider expanding
+              services during peak seasons or offering package deals to maximize
+              revenue per guest.
+            </TranslatedText>
             <View style={styles.aiInsightFooter}>
               <View style={styles.aiInsightTag}>
                 <Ionicons name="bar-chart-outline" size={12} color="#6b7280" />
-                <Text style={styles.aiInsightTagText}>Demand Analysis</Text>
+                <TranslatedText style={styles.aiInsightTagText}>
+                  Demand Analysis
+                </TranslatedText>
               </View>
             </View>
           </View>
 
           <View style={styles.aiInsightCard}>
             <View style={styles.aiInsightHeader}>
-              <View style={[styles.aiInsightIcon, { backgroundColor: '#fce7f3' }]}>
+              <View
+                style={[styles.aiInsightIcon, { backgroundColor: "#fce7f3" }]}
+              >
                 <Ionicons name="restaurant" size={20} color="#ec4899" />
               </View>
               <View style={styles.aiInsightTitleContainer}>
-                <Text style={styles.aiInsightTitle}>Service Expansion</Text>
-                <View style={[styles.aiInsightBadge, { backgroundColor: '#fce7f3' }]}>
-                  <Text style={[styles.aiInsightBadgeText, { color: '#ec4899' }]}>Growth Area</Text>
+                <TranslatedText style={styles.aiInsightTitle}>
+                  Service Expansion
+                </TranslatedText>
+                <View
+                  style={[
+                    styles.aiInsightBadge,
+                    { backgroundColor: "#fce7f3" },
+                  ]}
+                >
+                  <TranslatedText
+                    style={[styles.aiInsightBadgeText, { color: "#ec4899" }]}
+                  >
+                    Growth Area
+                  </TranslatedText>
                 </View>
               </View>
             </View>
-            <Text style={styles.aiInsightText}>
-              Food & Beverage represents only 27% of revenue. Partnering with local restaurants or adding dining services could significantly boost your profit margins.
-            </Text>
+            <TranslatedText style={styles.aiInsightText}>
+              Food & Beverage represents only 27% of revenue. Partnering with
+              local restaurants or adding dining services could significantly
+              boost your profit margins.
+            </TranslatedText>
             <View style={styles.aiInsightFooter}>
               <View style={styles.aiInsightTag}>
                 <Ionicons name="restaurant-outline" size={12} color="#6b7280" />
-                <Text style={styles.aiInsightTagText}>Revenue Diversification</Text>
+                <TranslatedText style={styles.aiInsightTagText}>
+                  Revenue Diversification
+                </TranslatedText>
               </View>
             </View>
           </View>
@@ -502,6 +630,7 @@ const styles = StyleSheet.create({
   filterContainer: {
     paddingHorizontal: 20,
     marginBottom: 20,
+    alignItems: "center",
   },
   filterButton: {
     flexDirection: "row",
@@ -544,6 +673,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     paddingHorizontal: 20,
     gap: 12,
+    justifyContent: "center",
     marginBottom: 20,
   },
   metricCard: {
@@ -724,7 +854,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginVertical: 10,
   },
-  
+
   // AI Insights styles
   aiBadge: {
     flexDirection: "row",

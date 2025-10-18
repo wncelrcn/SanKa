@@ -24,7 +24,11 @@ type Tab = {
 const TABS: Tab[] = [
   { name: "Business", route: "/business-dashboard", icon: "business-outline" },
   { name: "Bookings", route: "/business-bookings", icon: "calendar-outline" },
-  { name: "Analytics", route: "/business-analytics", icon: "analytics-outline" },
+  {
+    name: "Analytics",
+    route: "/business-analytics",
+    icon: "analytics-outline",
+  },
   { name: "Reviews", route: "/business-reviews", icon: "star-outline" },
 ];
 
@@ -35,7 +39,12 @@ interface BusinessLayoutProps {
   onTabChange?: (tabName: string, route: string) => void;
 }
 
-export default function BusinessLayout({ children, activeTab, userName = "John Doe", onTabChange }: BusinessLayoutProps) {
+export default function BusinessLayout({
+  children,
+  activeTab,
+  userName = "John Doe",
+  onTabChange,
+}: BusinessLayoutProps) {
   const [showMenu, setShowMenu] = useState(false);
 
   const handleNavigate = (route: string) => {
@@ -57,7 +66,10 @@ export default function BusinessLayout({ children, activeTab, userName = "John D
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <TouchableOpacity onPress={() => setShowMenu(!showMenu)} style={styles.menuButton}>
+          <TouchableOpacity
+            onPress={() => setShowMenu(!showMenu)}
+            style={styles.menuButton}
+          >
             <Ionicons name="menu" size={28} color="#2c3e50" />
           </TouchableOpacity>
           <Image
@@ -92,7 +104,6 @@ export default function BusinessLayout({ children, activeTab, userName = "John D
               Back to Home
             </TranslatedText>
           </TouchableOpacity>
-
 
           <View style={styles.menuDivider} />
 
@@ -134,16 +145,13 @@ export default function BusinessLayout({ children, activeTab, userName = "John D
           {TABS.map((tab) => (
             <TouchableOpacity
               key={tab.route}
-              style={[
-                styles.tab,
-                activeTab === tab.name && styles.activeTab
-              ]}
+              style={[styles.tab, activeTab === tab.name && styles.activeTab]}
               onPress={() => handleTabPress(tab)}
             >
               <TranslatedText
                 style={[
                   styles.tabText,
-                  activeTab === tab.name && styles.activeTabText
+                  activeTab === tab.name && styles.activeTabText,
                 ]}
               >
                 {tab.name}
@@ -156,9 +164,7 @@ export default function BusinessLayout({ children, activeTab, userName = "John D
         </ScrollView>
       </View>
 
-      <View style={styles.contentContainer}>
-        {children}
-      </View>
+      <View style={styles.contentContainer}>{children}</View>
     </View>
   );
 }
@@ -206,7 +212,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   container: {
-    height: '100%',
+    height: "100%",
     backgroundColor: "#f8f9fa",
   },
   header: {
@@ -271,33 +277,38 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 0,
     gap: 32,
+    // Center tabs when there aren't enough to fill the width
+    flexGrow: 1,
+    minWidth: "100%",
+    justifyContent: "center",
+    alignItems: "center",
   },
   tab: {
     paddingVertical: 0,
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'center',
+    position: "relative",
+    alignItems: "center",
+    justifyContent: "center",
     height: 32,
   },
   activeTab: {
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'center',
+    position: "relative",
+    alignItems: "center",
+    justifyContent: "center",
     height: 32,
   },
   tabText: {
     fontSize: 16,
     color: "#94a3b8",
     fontFamily: "Poppins-SemiBold",
-    lineHeight: 16,
+    lineHeight: 18,
     includeFontPadding: false,
-    textAlignVertical: 'center',
+    textAlignVertical: "center",
   },
   activeTabText: {
     color: "#51B4EB",
   },
   activeTabBorder: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,

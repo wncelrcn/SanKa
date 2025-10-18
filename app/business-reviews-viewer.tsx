@@ -13,7 +13,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../lib/supabase";
 import Constants from "expo-constants";
-
+import TranslatedText from "@/components/TranslatedText";
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function BusinessReviewsViewer() {
@@ -24,7 +24,7 @@ export default function BusinessReviewsViewer() {
     id: params.placeId as string,
     name: params.placeName as string,
     imageFilename: params.placeImage as string,
-    location: params.placeLocation as string
+    location: params.placeLocation as string,
   };
 
   const getImageSource = () => {
@@ -32,7 +32,8 @@ export default function BusinessReviewsViewer() {
       return require("../assets/images/icon.png");
     }
 
-    const supabaseUrl = Constants.expoConfig?.extra?.supabaseUrl || process.env.SUPABASE_URL;
+    const supabaseUrl =
+      Constants.expoConfig?.extra?.supabaseUrl || process.env.SUPABASE_URL;
     const imageUrl = `${supabaseUrl}/storage/v1/object/public/places-images/${placeInfo.imageFilename}`;
     return { uri: imageUrl };
   };
@@ -42,41 +43,42 @@ export default function BusinessReviewsViewer() {
     require("../assets/review/2.jpg"),
     require("../assets/review/4.jpg"),
     require("../assets/review/5.jpg"),
-    require("../assets/review/6.jpg")
+    require("../assets/review/6.jpg"),
   ];
 
   // Utility function to get N unique random images
-  const getRandomImages = (count) => {
+  const getRandomImages = (count: number | undefined) => {
     const shuffled = [...reviewImages].sort(() => 0.5 - Math.random());
     return shuffled.slice(0, count);
   };
 
   // Static reviews content
   const reviews = [
-  {
-    id: 'static1',
-    reviewer_name: "Juan P.",
-    location: "Sta. Rosa, Laguna",
-    rating: 4.0,
-    content: "Had a really relaxing time here! The scenery is beautiful and the atmosphere is peaceful. Perfect for a weekend stroll or just to unwind by the water. A few spots can get crowded, but overall a great place to visit with friends or family.",
-    images: getRandomImages(2)
-  },
-  {
-    id: 'static2',
-    reviewer_name: "John D.",
-    location: "Bacoor, Cavite",
-    rating: 4.0,
-    content: "Loved the open spaces and the fresh air! The place is well-maintained and ideal for outdoor activities. Lots of good food options nearby too. Definitely worth coming back, especially during sunrise or sunset.",
-    images: getRandomImages(3)
-  }
+    {
+      id: "static1",
+      reviewer_name: "Juan P.",
+      location: "Sta. Rosa, Laguna",
+      rating: 4.0,
+      content:
+        "Had a really relaxing time here! The scenery is beautiful and the atmosphere is peaceful. Perfect for a weekend stroll or just to unwind by the water. A few spots can get crowded, but overall a great place to visit with friends or family.",
+      images: getRandomImages(2),
+    },
+    {
+      id: "static2",
+      reviewer_name: "John D.",
+      location: "Bacoor, Cavite",
+      rating: 4.0,
+      content:
+        "Loved the open spaces and the fresh air! The place is well-maintained and ideal for outdoor activities. Lots of good food options nearby too. Definitely worth coming back, especially during sunrise or sunset.",
+      images: getRandomImages(3),
+    },
   ];
-
 
   return (
     <ScrollView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity 
+        <TouchableOpacity
           style={styles.backButton}
           onPress={() => router.back()}
         >
@@ -86,10 +88,7 @@ export default function BusinessReviewsViewer() {
 
       {/* Place Image with Overlay Title */}
       <View>
-        <Image
-          source={getImageSource()}
-          style={styles.placeImage}
-        />
+        <Image source={getImageSource()} style={styles.placeImage} />
         <Text style={styles.placeName}>{placeInfo.name}</Text>
       </View>
 
@@ -101,8 +100,12 @@ export default function BusinessReviewsViewer() {
             <View style={styles.reviewerInfo}>
               <Ionicons name="person-circle" size={48} color="#e2e8f0" />
               <View>
-                <Text style={styles.reviewerName}>{review.reviewer_name}</Text>
-                <Text style={styles.location}>{review.location}</Text>
+                <TranslatedText style={styles.reviewerName}>
+                  {review.reviewer_name}
+                </TranslatedText>
+                <TranslatedText style={styles.location}>
+                  {review.location}
+                </TranslatedText>
               </View>
             </View>
 
@@ -123,7 +126,9 @@ export default function BusinessReviewsViewer() {
           </View>
 
           {/* Review Content */}
-          <Text style={styles.reviewText}>{review.content}</Text>
+          <TranslatedText style={styles.reviewText}>
+            {review.content}
+          </TranslatedText>
 
           {/* Image Grid */}
           <View style={styles.imageGrid}>
@@ -168,7 +173,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   header: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
@@ -182,7 +187,7 @@ const styles = StyleSheet.create({
     height: 40,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderRadius: 20,
   },
   placeImage: {
@@ -191,7 +196,7 @@ const styles = StyleSheet.create({
     resizeMode: "cover",
   },
   placeName: {
-    position: 'absolute',
+    position: "absolute",
     left: 20,
     bottom: 20,
     right: 20,
@@ -199,14 +204,14 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "white",
     fontFamily: "Poppins-SemiBold",
-    textShadowColor: 'rgba(0, 0, 0, 0.75)',
+    textShadowColor: "rgba(0, 0, 0, 0.75)",
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 4,
   },
   reviewerSection: {
     paddingHorizontal: 20,
     paddingVertical: 20,
-    backgroundColor: 'white',
+    backgroundColor: "white",
   },
   reviewerInfo: {
     flexDirection: "row",
@@ -266,7 +271,7 @@ const styles = StyleSheet.create({
     padding: 20,
     borderTopWidth: 1,
     borderTopColor: "#e2e8f0",
-    backgroundColor: 'white',
+    backgroundColor: "white",
   },
   replyInput: {
     flex: 1,

@@ -15,17 +15,29 @@ import TranslatedText from "../components/TranslatedText";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
-const DAYS_OF_WEEK = ['S', 'M', 'T', 'W', 'Th', 'F', 'S'];
+const DAYS_OF_WEEK = ["S", "M", "T", "W", "Th", "F", "S"];
 const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 export default function BusinessBookingsContent() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [bookingsByDate, setBookingsByDate] = useState<{[key: string]: number}>({});
+  const [bookingsByDate, setBookingsByDate] = useState<{
+    [key: string]: number;
+  }>({});
 
   useEffect(() => {
     fetchBookings();
@@ -37,9 +49,16 @@ export default function BusinessBookingsContent() {
       if (!userId) return;
 
       // Get the first and last day of the selected month
-      const firstDay = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
-      const lastDay = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0);
-
+      const firstDay = new Date(
+        selectedDate.getFullYear(),
+        selectedDate.getMonth(),
+        1
+      );
+      const lastDay = new Date(
+        selectedDate.getFullYear(),
+        selectedDate.getMonth() + 1,
+        0
+      );
     } catch (error) {
       console.error("Error fetching bookings:", error);
       setBookings([]);
@@ -54,34 +73,38 @@ export default function BusinessBookingsContent() {
     const month = date.getMonth();
     const firstDay = new Date(year, month, 1);
     const lastDay = new Date(year, month + 1, 0);
-    
+
     const days = [];
     const firstDayOfWeek = firstDay.getDay();
-    
+
     // Add empty days for padding
     for (let i = 0; i < firstDayOfWeek; i++) {
       days.push(null);
     }
-    
+
     // Add all days of the month
     for (let i = 1; i <= lastDay.getDate(); i++) {
       days.push(i);
     }
-    
+
     return days;
   };
 
   const handleDateSelect = (day: number) => {
     if (!day) return;
-    const newDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), day);
+    const newDate = new Date(
+      selectedDate.getFullYear(),
+      selectedDate.getMonth(),
+      day
+    );
     // Use timezone-safe date formatting
     const year = newDate.getFullYear();
-    const month = String(newDate.getMonth() + 1).padStart(2, '0');
-    const dayStr = String(newDate.getDate()).padStart(2, '0');
+    const month = String(newDate.getMonth() + 1).padStart(2, "0");
+    const dayStr = String(newDate.getDate()).padStart(2, "0");
     const formattedDate = `${year}-${month}-${dayStr}`;
     router.push({
       pathname: "/business-booking-date",
-      params: { date: formattedDate }
+      params: { date: formattedDate },
     });
   };
 
@@ -94,34 +117,38 @@ export default function BusinessBookingsContent() {
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
       <Ionicons name="calendar-outline" size={64} color="#94a3b8" />
-      <Text style={styles.emptyStateTitle}>No Bookings Yet</Text>
-      <Text style={styles.emptyStateText}>
+      <TranslatedText style={styles.emptyStateTitle}>
+        No Bookings Yet
+      </TranslatedText>
+      <TranslatedText style={styles.emptyStateText}>
         Your bookings will appear here once customers start making reservations.
-      </Text>
+      </TranslatedText>
     </View>
   );
 
   const renderCalendar = () => {
     const days = getDaysInMonth(selectedDate);
     const today = new Date();
-    const isCurrentMonth = selectedDate.getMonth() === today.getMonth() && selectedDate.getFullYear() === today.getFullYear();
+    const isCurrentMonth =
+      selectedDate.getMonth() === today.getMonth() &&
+      selectedDate.getFullYear() === today.getFullYear();
 
     return (
       <View style={styles.calendar}>
         {/* Month Header */}
         <View style={styles.monthHeader}>
-          <TouchableOpacity 
+          <TouchableOpacity
             onPress={() => changeMonth(-1)}
             style={styles.monthButton}
           >
             <Ionicons name="chevron-back" size={24} color="#51B4EB" />
           </TouchableOpacity>
-          
+
           <Text style={styles.monthTitle}>
             {MONTHS[selectedDate.getMonth()]} {selectedDate.getFullYear()}
           </Text>
-          
-          <TouchableOpacity 
+
+          <TouchableOpacity
             onPress={() => changeMonth(1)}
             style={styles.monthButton}
           >
@@ -146,7 +173,9 @@ export default function BusinessBookingsContent() {
             }
 
             const isToday = isCurrentMonth && day === today.getDate();
-            const dateKey = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const dateKey = `${selectedDate.getFullYear()}-${String(
+              selectedDate.getMonth() + 1
+            ).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
             const hasBookings = bookingsByDate[dateKey] > 0;
 
             return (
@@ -155,20 +184,24 @@ export default function BusinessBookingsContent() {
                 style={[
                   styles.dayButton,
                   isToday && styles.todayButton,
-                  hasBookings && styles.dayWithBookings
+                  hasBookings && styles.dayWithBookings,
                 ]}
                 onPress={() => handleDateSelect(day)}
               >
-                <Text style={[
-                  styles.dayText,
-                  isToday && styles.todayText,
-                  hasBookings && styles.dayWithBookingsText
-                ]}>
+                <Text
+                  style={[
+                    styles.dayText,
+                    isToday && styles.todayText,
+                    hasBookings && styles.dayWithBookingsText,
+                  ]}
+                >
                   {day}
                 </Text>
                 {hasBookings && (
                   <View style={styles.bookingIndicator}>
-                    <Text style={styles.bookingCount}>{bookingsByDate[dateKey]}</Text>
+                    <Text style={styles.bookingCount}>
+                      {bookingsByDate[dateKey]}
+                    </Text>
                   </View>
                 )}
               </TouchableOpacity>
@@ -180,14 +213,16 @@ export default function BusinessBookingsContent() {
   };
 
   return (
-    <ScrollView 
+    <ScrollView
       style={styles.container}
       contentContainerStyle={styles.scrollContent}
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.header}>
-        <Text style={styles.title}>Bookings</Text>
-        <Text style={styles.subtitle}>Track, view, and manage bookings</Text>
+        <TranslatedText style={styles.title}>Bookings</TranslatedText>
+        <TranslatedText style={styles.subtitle}>
+          Track, view, and manage bookings
+        </TranslatedText>
       </View>
 
       {/* Analytics Section */}
@@ -198,7 +233,9 @@ export default function BusinessBookingsContent() {
           </View>
           <View style={styles.statContent}>
             <Text style={styles.statNumber}>3</Text>
-            <Text style={styles.statLabel}>Total Bookings</Text>
+            <TranslatedText style={styles.statLabel}>
+              Total Bookings
+            </TranslatedText>
           </View>
         </View>
         <View style={styles.statCard}>
@@ -206,8 +243,12 @@ export default function BusinessBookingsContent() {
             <Ionicons name="cash" size={24} color="#10b981" />
           </View>
           <View style={styles.statContent}>
-            <Text style={[styles.statNumber, { color: '#10b981' }]}>15,000</Text>
-            <Text style={styles.statLabel}>Total Revenue</Text>
+            <Text style={[styles.statNumber, { color: "#10b981" }]}>
+              15,000
+            </Text>
+            <TranslatedText style={styles.statLabel}>
+              Total Revenue
+            </TranslatedText>
           </View>
         </View>
         <View style={styles.statCard}>
@@ -215,8 +256,10 @@ export default function BusinessBookingsContent() {
             <Ionicons name="time" size={24} color="#8b5cf6" />
           </View>
           <View style={styles.statContent}>
-            <Text style={[styles.statNumber, { color: '#8b5cf6' }]}>2.7</Text>
-            <Text style={styles.statLabel}>Avg Duration</Text>
+            <Text style={[styles.statNumber, { color: "#8b5cf6" }]}>2.7</Text>
+            <TranslatedText style={styles.statLabel}>
+              Avg Duration
+            </TranslatedText>
           </View>
         </View>
       </View>
@@ -226,9 +269,7 @@ export default function BusinessBookingsContent() {
           <TranslatedText>Loading...</TranslatedText>
         </View>
       ) : (
-        <View style={styles.section}>
-          {renderCalendar()}
-        </View>
+        <View style={styles.section}>{renderCalendar()}</View>
       )}
     </ScrollView>
   );
@@ -275,12 +316,12 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: '#f8fafc',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#f8fafc",
+    justifyContent: "center",
+    alignItems: "center",
   },
   statContent: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   statNumber: {
     fontSize: 24,

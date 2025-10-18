@@ -14,6 +14,7 @@ import {
 import BookingCard from "../components/BookingCard";
 import { storageService } from "../lib/storage";
 import { supabase } from "../lib/supabase";
+import TranslatedText from "@/components/TranslatedText";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -257,8 +258,8 @@ export default function BusinessBookingDate() {
 
   const currentPlace = places[currentPlaceIndex] || {
     id: "fallback",
-    name: "Tagaytay Picnic Grove",
-    image_url: "default-place.png", // Use string instead of require() for consistency
+    name: "",
+    image_url: "", // Use string instead of require() for consistency
   };
 
   const getImageSource = () => {
@@ -309,7 +310,7 @@ export default function BusinessBookingDate() {
           <Text style={styles.monthDay}>
             {monthName} {dayNumber}, {selectedDate.getFullYear()}
           </Text>
-          <Text style={styles.dayName}>{dayName}</Text>
+          <TranslatedText style={styles.dayName}>{dayName}</TranslatedText>
         </View>
       </View>
 

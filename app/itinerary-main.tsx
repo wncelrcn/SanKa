@@ -855,7 +855,7 @@ export default function ItineraryMain() {
               style={{ marginRight: 8 }}
             />
             <View>
-              <Text style={styles.dateLabel}>
+              <TranslatedText style={styles.dateLabel}>
                 {tripInfo.startDate &&
                 tripInfo.endDate &&
                 tripInfo.startDate !== tripInfo.endDate
@@ -865,7 +865,7 @@ export default function ItineraryMain() {
                   : language === "en-PH"
                   ? "Date"
                   : "Petsa"}
-              </Text>
+              </TranslatedText>
               <Text style={styles.date}>
                 {tripInfo.startDate}
                 {tripInfo.endDate &&
@@ -878,19 +878,15 @@ export default function ItineraryMain() {
           <View style={styles.divider} />
           <View style={styles.timeSection}>
             <View>
-              <Text style={styles.timeLabel}>
+              <TranslatedText style={styles.timeLabel}>
                 {tripInfo.startDate &&
                 tripInfo.endDate &&
                 tripInfo.startDate !== tripInfo.endDate
-                  ? language === "en-PH"
-                    ? "Duration"
-                    : "Tagal"
-                  : language === "en-PH"
-                  ? "Time"
-                  : "Oras"}
-              </Text>
+                  ? "Duration"
+                  : "Time"}
+              </TranslatedText>
               {tripInfo.startTime && tripInfo.endTime ? (
-                <Text style={styles.time}>
+                <TranslatedText style={styles.time}>
                   {tripInfo.startDate &&
                   tripInfo.endDate &&
                   tripInfo.startDate !== tripInfo.endDate
@@ -908,20 +904,24 @@ export default function ItineraryMain() {
                       }:${tripInfo.endTime.minute
                         .toString()
                         .padStart(2, "0")} ${tripInfo.endTime.period}`}
+                </TranslatedText>
+              ) : tripInfo.hoursAvailable ? (
+                <Text style={styles.time}>
+                  {tripInfo.hoursAvailable}{" "}
+                  <TranslatedText style={styles.time}>hours</TranslatedText>
                 </Text>
               ) : (
                 <TranslatedText style={styles.time}>
-                  {tripInfo.hoursAvailable
-                    ? `${tripInfo.hoursAvailable} ${
-                        language === "en-PH" ? "hours" : "oras"
-                      }`
-                    : "5:00 p.m. - 12:00 a.m."}
+                  5:00 p.m. - 12:00 a.m.
                 </TranslatedText>
               )}
               {tripInfo.hoursAvailable && (
                 <Text style={styles.totalHours}>
                   ({tripInfo.hoursAvailable}{" "}
-                  {language === "en-PH" ? "hrs total" : "oras"})
+                  <TranslatedText style={styles.totalHours}>
+                    hrs total
+                  </TranslatedText>
+                  )
                 </Text>
               )}
             </View>

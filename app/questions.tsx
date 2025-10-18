@@ -842,22 +842,22 @@ export default function Questions() {
                 >
                   🌅
                 </Text>
-                <Text
+                <TranslatedText
                   style={[
                     styles.presetLabel,
                     isPresetActive("morning") && styles.selectedPresetLabel,
                   ]}
                 >
                   Morning
-                </Text>
-                <Text
+                </TranslatedText>
+                <TranslatedText
                   style={[
                     styles.presetTime,
                     isPresetActive("morning") && styles.selectedPresetTime,
                   ]}
                 >
                   8AM - 12PM
-                </Text>
+                </TranslatedText>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -875,22 +875,22 @@ export default function Questions() {
                 >
                   ☀️
                 </Text>
-                <Text
+                <TranslatedText
                   style={[
                     styles.presetLabel,
                     isPresetActive("afternoon") && styles.selectedPresetLabel,
                   ]}
                 >
                   Afternoon
-                </Text>
-                <Text
+                </TranslatedText>
+                <TranslatedText
                   style={[
                     styles.presetTime,
                     isPresetActive("afternoon") && styles.selectedPresetTime,
                   ]}
                 >
                   1PM - 6PM
-                </Text>
+                </TranslatedText>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -908,22 +908,22 @@ export default function Questions() {
                 >
                   🌆
                 </Text>
-                <Text
+                <TranslatedText
                   style={[
                     styles.presetLabel,
                     isPresetActive("evening") && styles.selectedPresetLabel,
                   ]}
                 >
                   Evening
-                </Text>
-                <Text
+                </TranslatedText>
+                <TranslatedText
                   style={[
                     styles.presetTime,
                     isPresetActive("evening") && styles.selectedPresetTime,
                   ]}
                 >
                   5PM - 10PM
-                </Text>
+                </TranslatedText>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -941,22 +941,22 @@ export default function Questions() {
                 >
                   🌤️
                 </Text>
-                <Text
+                <TranslatedText
                   style={[
                     styles.presetLabel,
                     isPresetActive("fullday") && styles.selectedPresetLabel,
                   ]}
                 >
                   Full Day
-                </Text>
-                <Text
+                </TranslatedText>
+                <TranslatedText
                   style={[
                     styles.presetTime,
                     isPresetActive("fullday") && styles.selectedPresetTime,
                   ]}
                 >
                   8AM - 8PM
-                </Text>
+                </TranslatedText>
               </TouchableOpacity>
             </View>
 
@@ -985,9 +985,9 @@ export default function Questions() {
                       day: "numeric",
                     })})`}
                 </Text>
-                <Text style={styles.timeCardValue}>
+                <TranslatedText style={styles.timeCardValue}>
                   {formatTime(startHour, startMinute, startPeriod)}
-                </Text>
+                </TranslatedText>
               </TouchableOpacity>
 
               <View style={styles.timeArrow}>
@@ -1015,9 +1015,9 @@ export default function Questions() {
                       day: "numeric",
                     })})`}
                 </Text>
-                <Text style={styles.timeCardValue}>
+                <TranslatedText style={styles.timeCardValue}>
                   {formatTime(endHour, endMinute, endPeriod)}
-                </Text>
+                </TranslatedText>
               </TouchableOpacity>
             </View>
 
@@ -1164,7 +1164,7 @@ export default function Questions() {
             {answers.hoursAvailable && !timeError ? (
               <View style={styles.durationDisplay}>
                 <Ionicons name="time-outline" size={24} color="#51B4EB" />
-                <Text style={styles.durationText}>
+                <TranslatedText style={styles.durationText}>
                   {answers.startDate &&
                   answers.endDate &&
                   calculateDayDifference(answers.startDate, answers.endDate) > 0
@@ -1186,7 +1186,7 @@ export default function Questions() {
                     : `${answers.hoursAvailable} hour${
                         answers.hoursAvailable !== 1 ? "s" : ""
                       } trip`}
-                </Text>
+                </TranslatedText>
               </View>
             ) : null}
           </View>
